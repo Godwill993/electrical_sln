@@ -1,0 +1,98 @@
+{
+  "nav": {
+    "home": "Accueil",
+    "services": "Nos Prestations",
+    "catalog": "Matériel",
+    "projects": "Nos réalisations",
+    "areas": "Zones desservies",
+    "contact": "Contact",
+    "getQuote": "Nous contacter",
+    "emergency247": "Urgence :",
+    "admin": "Administration"
+  },
+  "bottomBar": {
+    "call": "Appel",
+    "whatsapp": "WhatsApp",
+    "quote": "Contact"
+  },
+  "hero": {
+    "badge": "Travaux électriques au Cameroun",
+    "titleLine1": "Électricité, caméras",
+    "titleLine2": "portails et ascenseurs",
+    "subtitle": "Du câblage de maison aux caméras et portails électriques, nous vous expliquons les travaux simplement et vous aidons à choisir ce qui vous convient. Nous réalisons aussi les travaux électriques pour ascenseurs.",
+    "ctaQuote": "Nous contacter",
+    "ctaCatalog": "Voir le matériel",
+    "ctaEmergency": "Appeler",
+    "statsClients": "Nos travaux",
+    "statsUptime": "Services",
+    "statsExperience": "Expérience",
+    "statsSatisfaction": "Sécurité"
+  },
+  "trust": {
+    "certified": "Installations et dépannages électriques",
+    "warranty": "Installation de caméras de surveillance",
+    "emergency": "Portails électriques et contrôle d’accès",
+    "speed": "Travaux électriques d’ascenseurs"
+  },
+  "services": {
+    "sectionTitle": "Nos services électriques",
+    "sectionSubtitle": "Nous installons et réparons les câbles, posons des caméras et portails motorisés, et réalisons les raccordements électriques des ascenseurs.",
+    "exploreDetails": "Voir les détails",
+    "viewAll": "Voir tous les services",
+    "includedTitle": "Nos travaux",
+    "relatedItems": "Matériel associé",
+    "requestService": "Nous contacter"
+  },
+  "catalog": {
+    "title": "Matériel",
+    "subtitle": "Découvrez du matériel électrique, des caméras, des portails, des climatiseurs et des équipements réseau. Contactez-nous pour vérifier la disponibilité.",
+    "searchPlaceholder": "Rechercher du matériel...",
+    "allCategories": "Tout",
+    "inStock": "Disponible",
+    "onRequest": "Nous demander",
+    "viewDetails": "Voir les détails",
+    "callToOrder": "Nous appeler",
+    "chatWhatsApp": "Demander sur WhatsApp",
+    "specs": "Détails",
+    "gallery": "Photos",
+    "backToCatalog": "← Retour au matériel"
+  },
+  "projects": {
+    "title": "Nos réalisations",
+    "subtitle": "Quelques photos de chantiers auxquels nous avons participé.",
+    "before": "Avant",
+    "after": "Après",
+    "dragHint": "Faites glisser pour comparer les photos"
+  },
+  "faq": {
+    "title": "Questions fréquentes",
+    "subtitle": "Des réponses simples sur l’électricité, les caméras, les portails et les ascenseurs."
+  },
+  "reviews": {
+    "title": "Avis de nos clients",
+    "subtitle": "Les avis partagés par nos clients."
+  },
+  "quote": {
+    "title": "Dites-nous ce qu’il vous faut",
+    "subtitle": "Dites-nous ce qu’il vous faut. Pas besoin de connaître les termes techniques.",
+    "nameLabel": "Votre nom",
+    "phoneLabel": "Numéro de téléphone",
+    "serviceLabel": "Service",
+    "cityLabel": "Ville",
+    "messageLabel": "De quoi avez-vous besoin ?",
+    "photoUploadLabel": "Ajouter une photo (facultatif)",
+    "submitBtn": "Envoyer le message",
+    "sending": "Envoi...",
+    "successTitle": "Message envoyé",
+    "successMsg": "Merci de nous avoir contactés. Nous vous répondrons bientôt.",
+    "whatsappAlternative": "Ou écrivez-nous sur WhatsApp :"
+  },
+  "footer": {
+    "about": "Installations et dépannages électriques, caméras de surveillance, portails motorisés et travaux électriques d’ascenseurs au Cameroun.",
+    "quickLinks": "Navigation",
+    "services": "Services",
+    "contact": "Contact",
+    "rights": "Tous droits réservés.",
+    "hours": "Contactez-nous pour connaître nos disponibilités"
+  }
+}

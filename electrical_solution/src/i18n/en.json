@@ -1,0 +1,100 @@
+{
+  "nav": {
+    "home": "Home",
+    "services": "Services",
+    "catalog": "Equipment",
+    "projects": "Our work",
+    "areas": "Areas we serve",
+    "contact": "Contact",
+    "getQuote": "Contact us",
+    "emergency247": "Emergency help:",
+    "admin": "Admin"
+  },
+  "bottomBar": {
+    "call": "Call",
+    "whatsapp": "WhatsApp",
+    "quote": "Contact"
+  },
+  "hero": {
+    "badge": "Electrical work in Cameroon",
+    "titleLine1": "Electrical work, cameras",
+    "titleLine2": "gates and lifts",
+    "subtitle": "From home wiring to security cameras and electric gates, we explain the work in plain language and help you choose what fits your needs. We also handle electrical work for lifts.",
+    "ctaQuote": "Contact us",
+    "ctaCatalog": "View equipment",
+    "ctaEmergency": "Call for help",
+    "statsClients": "Our work",
+    "statsUptime": "Service",
+    "statsExperience": "Experience",
+    "statsSatisfaction": "Safety"
+  },
+  "trust": {
+    "certified": "Electrical installation and repairs",
+    "warranty": "Security camera installation",
+    "emergency": "Electric gates and access controls",
+    "speed": "Lift and elevator electrical work"
+  },
+  "services": {
+    "sectionTitle": "Electrical services",
+    "sectionSubtitle": "We install and repair wiring, fit security cameras and electric gates, and handle electrical connections for lifts.",
+    "exploreDetails": "See details",
+    "viewAll": "See all services",
+    "includedTitle": "What we do",
+    "relatedItems": "Related equipment",
+    "requestService": "Contact us"
+  },
+  "catalog": {
+    "title": "Equipment",
+    "subtitle": "Browse equipment for electrical work, cameras, gates, air conditioning and networks. Contact us to check availability.",
+    "searchPlaceholder": "Search equipment...",
+    "allCategories": "All",
+    "inStock": "Available",
+    "onRequest": "Ask us",
+    "viewDetails": "See details",
+    "callToOrder": "Call us",
+    "chatWhatsApp": "Ask on WhatsApp",
+    "specs": "Details",
+    "gallery": "Photos",
+    "backToCatalog": "← Back to equipment"
+  },
+  "projects": {
+    "title": "Our work",
+    "subtitle": "A selection of photos from jobs we have worked on.",
+    "before": "Before",
+    "after": "After",
+    "dragHint": "Move the slider to compare the photos"
+  },
+  "faq": {
+    "title": "Common questions",
+    "subtitle": "Simple answers to common questions about electrical work, cameras, gates and lifts."
+  },
+  "reviews": {
+    "title": "Customer comments",
+    "subtitle": "Comments shared by our customers.",
+    "role_fr": "Client",
+    "role_en": "Client"
+  },
+  "quote": {
+    "title": "Tell us what you need",
+    "subtitle": "Tell us what you need. You do not need to know technical terms.",
+    "nameLabel": "Your name",
+    "phoneLabel": "Phone number",
+    "serviceLabel": "Service",
+    "cityLabel": "Town or city",
+    "messageLabel": "What would you like help with?",
+    "photoUploadLabel": "Add a photo (optional)",
+    "submitBtn": "Send message",
+    "sending": "Sending...",
+    "successTitle": "Message sent",
+    "successMsg": "Thanks for getting in touch. We’ll contact you soon.",
+    "whatsappAlternative": "Or message us on WhatsApp:"
+  },
+  "footer": {
+    "about": "Electrical installation and repairs, security cameras, electric gates and lift electrical work in Cameroon.",
+    "quickLinks": "Navigation",
+    "services": "Services",
+    "contact": "Contact",
+    "rights": "All rights reserved.",
+    "hours": "Contact us about availability"
+  }
+}

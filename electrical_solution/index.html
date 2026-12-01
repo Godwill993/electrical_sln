@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr" class="light">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#002E8A" />
+    <meta name="description" content="Straightforward electrical installation and repair, security cameras, electric gates and lift electrical work in Yaoundé and across Cameroon." />
+    <meta name="keywords" content="electricien cameroun, travaux électriques Yaoundé, camera installation Cameroon, portail électrique, ascenseur, lift electrical" />
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://electricalsolutions-cm.com/" />
+    <meta property="og:title" content="Electrical Solutions - Contractor in Cameroon" />
+    <meta property="og:description" content="Electrical work, camera installations, electric gates and lift electrical services in Yaoundé, Douala and across Cameroon." />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Electrical Solutions - Contractor in Cameroon" />
+    <meta name="twitter:description" content="Electrical work, camera installations, electric gates and lift electrical services across Cameroon." />
+
+    <!-- PWA -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+    <!-- Google Fonts: DM Sans & Poppins (MMOCCUL-inspired clean institutional typography) + JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <!-- Schema.org JSON-LD LocalBusiness -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Electrician",
+      "name": "Electrical Solutions",
+      "image": "https://electricalsolutions-cm.com/icons/icon-512.png",
+      "description": "Electrical installation and repairs, security camera systems, electric gates and lift electrical work in Cameroon.",
+      "telephone": "+237 670 00 00 00",
+      "email": "contact@electricalsolutions-cm.com",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Yaoundé",
+        "addressLocality": "Yaoundé",
+        "addressRegion": "Centre",
+        "addressCountry": "CM"
+      },
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": 3.8480,
+        "longitude": 11.5021
+      },
+      "openingHoursSpecification": [
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+          "opens": "07:30",
+          "closes": "18:00"
+        }
+      ],
+      "priceRange": "$$"
+    }
+    </script>
+    <title>Electrical Solutions | Électricité Générale & Sécurité - Cameroun</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+    <script>
+      // Register Service Worker for PWA in production; unregister & clear stale cache on localhost dev
+      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+        const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+        window.addEventListener('load', () => {
+          if (isLocalhost) {
+            navigator.serviceWorker.getRegistrations().then((regs) => {
+              regs.forEach((reg) => reg.unregister());
+            });
+            if ('caches' in window) {
+              caches.keys().then((keys) => keys.forEach((key) => caches.delete(key)));
+            }
+          } else {
+            navigator.serviceWorker.register('/sw.js').catch((err) => {
+              console.log('SW registration note:', err);
+            });
+          }
+        });
+      }
+    </script>
+  </body>
+</html>
