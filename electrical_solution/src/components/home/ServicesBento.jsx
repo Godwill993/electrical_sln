@@ -17,7 +17,7 @@ import {
   Check
 } from 'lucide-react';
 import { SERVICES } from '../../lib/constants';
-import { getServiceImage, getLocalAsset } from '../../assets';
+import { getServiceImage } from '../../assets';
 import { ScrollReveal } from '../common/MotionPrimitives';
 
 const iconMap = {
@@ -35,17 +35,16 @@ const iconMap = {
 };
 
 const SERVICE_META = {
-  'house-wiring': { standard: 'LIGHTS • SOCKETS • WIRING', rating: 'Homes • Renovations', brands: 'Installation • Repairs', assetIdx: 0 },
-  'solar-energy': { standard: 'SOLAR POWER', rating: 'Home • Business', brands: 'System sizing • Installation', assetIdx: 3 },
-  'generator-power': { standard: 'BACKUP GENERATORS', rating: 'Power during outages', brands: 'Connections • Changeover', assetIdx: 5 },
-  'cctv-surveillance': { standard: 'SECURITY CAMERAS', rating: 'Live view • Recordings', brands: 'Home • Business', assetIdx: 6 },
-  'electric-gates': { standard: 'ELECTRIC GATES', rating: 'Motors • Safety sensors', brands: 'Installation • Repairs', assetIdx: 1 },
-  'lifts-elevators': { standard: 'LIFTS & ELEVATORS', rating: 'Power • Electrical controls', brands: 'Connections • Fault checks', assetIdx: 0 },
-  'air-conditioning': { standard: 'AIR CONDITIONING', rating: 'Home • Business', brands: 'Installation • Repairs', assetIdx: 7 },
-  'networking-structured-cabling': { standard: 'INTERNET & WI-FI', rating: 'Homes • Offices', brands: 'Cables • Routers', assetIdx: 8 },
-  'industrial-board-appliance-repair': { standard: 'MOTORS & PUMPS', rating: 'Electrical fault checks', brands: 'Repairs • Maintenance', assetIdx: 9 },
-  'lightning-surge-protection': { standard: 'LIGHTNING PROTECTION', rating: 'Building • Electrical panel', brands: 'Advice • Installation', assetIdx: 10 },
-  'emergency-troubleshooting': { standard: 'ELECTRICAL PROBLEMS', rating: 'Fault checks • Repairs', brands: 'Contact us for help', assetIdx: 11 }
+  'house-wiring': { standard: 'LIGHTS • SOCKETS • WIRING', rating: 'Homes • Renovations', brands: 'Installation • Repairs' },
+  'generator-power': { standard: 'BACKUP GENERATORS', rating: 'Power during outages', brands: 'Connections • Changeover' },
+  'cctv-surveillance': { standard: 'SECURITY CAMERAS', rating: 'Live view • Recordings', brands: 'Home • Business' },
+  'electric-gates': { standard: 'ELECTRIC GATES', rating: 'Motors • Safety sensors', brands: 'Installation • Repairs' },
+  'lifts-elevators': { standard: 'LIFTS & ELEVATORS', rating: 'Power • Electrical controls', brands: 'Connections • Fault checks' },
+  'air-conditioning': { standard: 'AIR CONDITIONING', rating: 'Home • Business', brands: 'Installation • Repairs' },
+  'networking-structured-cabling': { standard: 'INTERNET & WI-FI', rating: 'Homes • Offices', brands: 'Cables • Routers' },
+  'industrial-board-appliance-repair': { standard: 'MOTORS & PUMPS', rating: 'Electrical fault checks', brands: 'Repairs • Maintenance' },
+  'lightning-surge-protection': { standard: 'LIGHTNING PROTECTION', rating: 'Building • Electrical panel', brands: 'Advice • Installation' },
+  'emergency-troubleshooting': { standard: 'ELECTRICAL PROBLEMS', rating: 'Fault checks • Repairs', brands: 'Contact us for help' }
 };
 
 export default function ServicesBento() {
@@ -79,10 +78,10 @@ export default function ServicesBento() {
             const meta = SERVICE_META[srv.slug] || {
               standard: isFr ? 'INSTALLATION ÉLECTRIQUE' : 'ELECTRICAL WORK',
               rating: isFr ? 'Maisons • Entreprises' : 'Homes • Businesses',
-              brands: isFr ? 'Conseils • Installation' : 'Advice • Installation',
-              assetIdx: index
+              brands: isFr ? 'Conseils • Installation' : 'Advice • Installation'
             };
             const isLarge = ['house-wiring', 'cctv-surveillance', 'electric-gates', 'lifts-elevators'].includes(srv.id);
+            const serviceImage = getServiceImage(srv.id);
 
             return (
               <ScrollReveal
@@ -113,16 +112,32 @@ export default function ServicesBento() {
                       background: 'var(--navy-900)'
                     }}
                   >
-                    <img
-                      src={getServiceImage(srv.id, meta.assetIdx)}
-                      alt={isFr ? srv.titleFr : srv.titleEn}
-                      loading="lazy"
-                      style={{
-                        width: '100%',
-                        height: '100%',
-                        objectFit: 'cover'
-                      }}
-                    />
+                    {serviceImage ? (
+                      <img
+                        src={serviceImage}
+                        alt={isFr ? srv.titleFr : srv.titleEn}
+                        loading="lazy"
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          objectFit: 'cover'
+                        }}
+                      />
+                    ) : (
+                      <div
+                        aria-hidden="true"
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          display: 'grid',
+                          placeItems: 'center',
+                          color: 'var(--accent-yellow)',
+                          background: 'linear-gradient(135deg, var(--navy-900), var(--site-blue))'
+                        }}
+                      >
+                        <Icon size={48} />
+                      </div>
+                    )}
                     <div
                       style={{
                         position: 'absolute',

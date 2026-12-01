@@ -2,7 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { ClipboardCheck, Cpu, Wrench, ShieldCheck } from 'lucide-react';
 import { ScrollReveal } from '../common/MotionPrimitives';
-import { getLocalAsset } from '../../assets';
+import { getServiceImage } from '../../assets';
 
 export default function HowItWorks() {
   const { i18n } = useTranslation();
@@ -76,8 +76,8 @@ export default function HowItWorks() {
               }}
             >
               <img
-                src={getLocalAsset(12)}
-                alt={isFr ? 'Équipe sur chantier' : 'Field team on site'}
+                src={getServiceImage('electrical-repairs')}
+                alt={isFr ? 'Électricien travaillant sur un tableau électrique' : 'Electrician working on an electrical panel'}
                 style={{ width: '52px', height: '52px', borderRadius: '10px', objectFit: 'cover' }}
               />
               <div>

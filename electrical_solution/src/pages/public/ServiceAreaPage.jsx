@@ -4,7 +4,7 @@ import { MapPin, CheckCircle, Phone, ArrowRight } from 'lucide-react';
 import { CITIES_SERVED } from '../../lib/constants';
 import { useSettings } from '../../context/SettingsContext';
 import { Link } from 'react-router-dom';
-import { getLocalAsset } from '../../assets';
+import { getServiceImage } from '../../assets';
 import { ScrollReveal } from '../../components/common/MotionPrimitives';
 
 export default function ServiceAreaPage() {
@@ -41,8 +41,8 @@ export default function ServiceAreaPage() {
             </div>
             <div style={{ height: '210px', borderRadius: '18px', overflow: 'hidden', border: '3px solid #ffffff', boxShadow: 'var(--shadow-raised)' }}>
               <img
-                src={getLocalAsset(19)}
-                alt={isFr ? 'Villes où nous proposons nos services' : 'Towns where we offer our services'}
+                src={getServiceImage('electrical-repairs')}
+                alt={isFr ? 'Intervention sur un tableau électrique' : 'Electrical panel repair work'}
                 style={{ width: '100%', height: '100%', objectFit: 'cover' }}
               />
             </div>

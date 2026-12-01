@@ -1,6 +1,4 @@
 // Application-wide Constants & Cameroon Defaults
-import { getLocalAsset } from '../assets';
-
 export const DEFAULT_SETTINGS = {
   company_name: "Electrical Solutions",
   company_tagline: "Travaux électriques au Cameroun",
@@ -257,35 +255,7 @@ export const CATEGORIES = [
   { id: "protection", name_fr: "Protection électrique", name_en: "Electrical protection" }
 ];
 
-export const BEFORE_AFTER_PROJECTS = [
-  {
-    id: 'lighting-installation',
-    title_fr: 'Installation électrique et luminaires',
-    title_en: 'Electrical and lighting installation',
-    description_fr: 'Pose et raccordement d’équipements électriques avec une finition soignée.',
-    description_en: 'Installation and connection of electrical equipment with a clean finish.',
-    before_img: getLocalAsset(0),
-    after_img: getLocalAsset(1)
-  },
-  {
-    id: 'climate-and-power',
-    title_fr: 'Climatisation et alimentation',
-    title_en: 'Air conditioning and power',
-    description_fr: 'Installation d’équipements électriques, climatisation et prises électriques.',
-    description_en: 'Installation of electrical equipment, air conditioning and power outlets.',
-    before_img: getLocalAsset(2),
-    after_img: getLocalAsset(3)
-  },
-  {
-    id: 'security-and-wiring',
-    title_fr: 'Sécurité et câblage',
-    title_en: 'Security and wiring',
-    description_fr: 'Travaux de câblage et d’installation sur site pour une utilisation sûre.',
-    description_en: 'On-site wiring and installation work for safe operation.',
-    before_img: getLocalAsset(4),
-    after_img: getLocalAsset(5)
-  }
-];
+export const BEFORE_AFTER_PROJECTS = [];
 
 export const REVIEWS = [];
 

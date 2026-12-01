@@ -2,7 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { BookOpen, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { getLocalAsset } from '../../assets';
+import { getServiceImage } from '../../assets';
 import { ScrollReveal } from '../../components/common/MotionPrimitives';
 
 const ARTICLES = [
@@ -14,7 +14,7 @@ const ARTICLES = [
     category: 'Conseils pratiques',
     readTime: '4 min',
     date: 'Novembre 2026',
-    assetIdx: 17,
+    imageService: 'electrical-repairs',
     excerpt_fr: 'Une prise chaude, une odeur de brûlé ou un disjoncteur qui saute peut signaler un problème. Voici les premiers gestes prudents à connaître.',
     excerpt_en: 'A hot socket, burning smell or breaker that trips may signal a problem. Here are some sensible first steps.'
   },
@@ -26,7 +26,7 @@ const ARTICLES = [
     category: 'Caméras de surveillance',
     readTime: '3 min',
     date: 'Octobre 2026',
-    assetIdx: 18,
+    imageService: 'cctv-surveillance',
     excerpt_fr: 'Pensez aux endroits à surveiller, à la vision de nuit et à la façon de revoir les images avant de choisir votre système.',
     excerpt_en: 'Think about which areas to cover, night vision and how you will review footage before choosing a system.'
   }
@@ -82,7 +82,7 @@ export default function BlogPage() {
                   <div>
                     <div style={{ height: '200px', overflow: 'hidden', position: 'relative', borderBottom: '1px solid var(--border-hairline)' }}>
                       <img
-                        src={getLocalAsset(art.assetIdx)}
+                        src={getServiceImage(art.imageService)}
                         alt={title}
                         loading="lazy"
                         style={{ width: '100%', height: '100%', objectFit: 'cover' }}

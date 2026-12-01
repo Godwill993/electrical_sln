@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 import { ArrowRight, Camera, DoorOpen, ArrowUpDown, Home, PhoneCall, Zap, ShieldCheck } from 'lucide-react';
 import { useSettings } from '../../context/SettingsContext';
 import { getWhatsAppLink } from '../../lib/imageUtils';
-import { getLocalAsset, getServiceImage } from '../../assets';
+import { getServiceImage } from '../../assets';
 import { TypingWord } from '../common/MotionPrimitives';
 
 export default function HeroSection() {
@@ -114,7 +114,7 @@ export default function HeroSection() {
             {/* Primary Field Photo */}
             <div className="hero-photo-frame">
               <img
-                src={getServiceImage('electrical-repairs', 4)}
+                src={getServiceImage('electrical-repairs')}
                 alt={isFr ? 'Technicien réalisant une installation électrique' : 'Technician completing an electrical installation'}
               />
               <div className="hero-photo-caption">
@@ -140,8 +140,8 @@ export default function HeroSection() {
               }}
             >
               <img
-                src={getServiceImage('house-wiring', 1)}
-                alt={isFr ? 'Tableau électrique câblé' : 'Wired distribution panel'}
+                src={getServiceImage('house-wiring')}
+                alt={isFr ? 'Pose de câbles électriques dans une maison' : 'Electrical wiring being installed in a home'}
                 style={{ width: '100%', height: '100%', objectFit: 'cover' }}
               />
               <div

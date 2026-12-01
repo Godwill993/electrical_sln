@@ -97,6 +97,7 @@ export default function ServicesPage() {
             const Icon = iconMap[srv.icon] || Zap;
             const title = isFr ? srv.titleFr : srv.titleEn;
             const desc = isFr ? srv.shortDescFr : srv.shortDescEn;
+            const serviceImage = getServiceImage(srv.id);
 
             return (
               <ScrollReveal key={srv.slug} direction="up" delay={Math.min(idx * 0.05, 0.25)} style={{ display: 'flex' }}>
@@ -112,12 +113,28 @@ export default function ServicesPage() {
                 >
                   <div>
                     <div style={{ height: '165px', position: 'relative', overflow: 'hidden', borderBottom: '1px solid var(--border-hairline)' }}>
-                      <img
-                        src={getServiceImage(srv.id, idx)}
-                        alt={title}
-                        loading="lazy"
-                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                      />
+                      {serviceImage ? (
+                        <img
+                          src={serviceImage}
+                          alt={title}
+                          loading="lazy"
+                          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                        />
+                      ) : (
+                        <div
+                          aria-hidden="true"
+                          style={{
+                            width: '100%',
+                            height: '100%',
+                            display: 'grid',
+                            placeItems: 'center',
+                            color: 'var(--accent-yellow)',
+                            background: 'linear-gradient(135deg, var(--navy-900), var(--site-blue))'
+                          }}
+                        >
+                          <Icon size={48} />
+                        </div>
+                      )}
                       <div
                         style={{
                           position: 'absolute',

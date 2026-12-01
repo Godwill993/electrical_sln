@@ -52,6 +52,7 @@ export default function ServiceDetailPage() {
   const Icon = iconMap[service.icon] || Zap;
   const title = isFr ? service.titleFr : service.titleEn;
   const fullDesc = isFr ? service.fullDescFr : service.fullDescEn;
+  const serviceImage = getServiceImage(service.id);
 
   // Related catalog items
   const relatedItems = SAMPLE_CATALOG_ITEMS.slice(0, 3);
@@ -155,11 +156,27 @@ export default function ServiceDetailPage() {
               boxShadow: 'var(--shadow-floating)'
             }}
           >
-            <img
-              src={getServiceImage(service.id, SERVICES.findIndex((s) => s.slug === slug))}
-              alt={title}
-              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-            />
+            {serviceImage ? (
+              <img
+                src={serviceImage}
+                alt={title}
+                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              />
+            ) : (
+              <div
+                aria-hidden="true"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  display: 'grid',
+                  placeItems: 'center',
+                  color: 'var(--accent-yellow)',
+                  background: 'linear-gradient(135deg, var(--navy-900), var(--site-blue))'
+                }}
+              >
+                <Icon size={80} />
+              </div>
+            )}
           </div>
         </div>
 
@@ -222,11 +239,13 @@ export default function ServiceDetailPage() {
               return (
                 <div key={item.id} className="glass-card" style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
                   <div style={{ position: 'relative', paddingTop: '65%', background: '#0a101d' }}>
-                    <img
-                      src={getServiceImage(service.id)}
-                      alt={itemTitle}
-                      style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover' }}
-                    />
+                    {(item.images?.[0] || item.image_url) && (
+                      <img
+                        src={item.images?.[0] || item.image_url}
+                        alt={itemTitle}
+                        style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+                      />
+                    )}
                   </div>
                   <div style={{ padding: '1.25rem', display: 'flex', flexDirection: 'column', flex: 1, justifyContent: 'space-between' }}>
                     <div>

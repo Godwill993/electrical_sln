@@ -1,4 +1,4 @@
-const modules = import.meta.glob('./*.jpeg', {
+const modules = import.meta.glob(['./*.jpeg', './*.jpg'], {
   eager: true,
   query: '?url',
   import: 'default'
@@ -15,7 +15,10 @@ const SERVICE_IMAGE_FILES = {
   'generator-power': 'generator.jpeg',
   'house-wiring': 'houseWire.jpeg',
   'industrial-board-appliance-repair': 'electric motor.jpeg',
-  'lightning-surge-protection': 'surge protection.jpeg'
+  'lightning-surge-protection': 'surge protection.jpeg',
+  'lifts-elevators': 'elavator.jpg',
+  'air-conditioning': 'WhatsApp Image 2026-11-22 at 12.45.36 PM.jpeg',
+  'emergency-troubleshooting': 'electrical repairs.jpeg'
 };
 
 const serviceImages = Object.fromEntries(
@@ -23,11 +26,12 @@ const serviceImages = Object.fromEntries(
 );
 
 const serviceImageNames = new Set(Object.values(SERVICE_IMAGE_FILES));
+const nonFieldImageNames = new Set(['logo.jpeg', 'WhatsApp Image 2026-11-22 at 12.57.32 PM.jpeg']);
 
 export const LOCAL_ASSET_URLS = Object.entries(modules)
   .filter(([path]) => {
     const fileName = path.split('/').pop();
-    return fileName.toLowerCase() !== 'logo.jpeg' && !serviceImageNames.has(fileName);
+    return !nonFieldImageNames.has(fileName) && !serviceImageNames.has(fileName);
   })
   .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
   .map(([, url]) => url);
@@ -37,7 +41,7 @@ export function getLocalAsset(index = 0) {
   return LOCAL_ASSET_URLS[Math.abs(Number(index) || 0) % LOCAL_ASSET_URLS.length];
 }
 
-export function getServiceImage(serviceId, fallbackIndex = 0) {
+export function getServiceImage(serviceId) {
   const fileName = SERVICE_IMAGE_FILES[serviceId];
-  return (fileName && serviceImages[fileName]) || getLocalAsset(fallbackIndex);
+  return fileName ? serviceImages[fileName] || null : null;
 }

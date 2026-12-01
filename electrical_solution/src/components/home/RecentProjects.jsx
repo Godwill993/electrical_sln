@@ -55,7 +55,9 @@ export default function RecentProjects({ showEmptyState = false }) {
     setSliderPos((prev) => ({ ...prev, [id]: percent }));
   };
 
-  if (projects.length === 0) {
+  const projectsWithPhotos = projects.filter((project) => project.before_img && project.after_img);
+
+  if (projectsWithPhotos.length === 0) {
     return showEmptyState ? (
       <div className="container">
         <div className="craft-card" style={{ padding: '2rem', color: 'var(--text-secondary)' }}>
@@ -83,7 +85,7 @@ export default function RecentProjects({ showEmptyState = false }) {
 
         {/* Projects Cards */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '2.5rem' }}>
-          {projects.map((proj, projectIndex) => {
+          {projectsWithPhotos.map((proj) => {
             const pos = sliderPos[proj.id] ?? 50;
             const title = isFr ? proj.title_fr : proj.title_en;
             const desc = isFr ? proj.description_fr : proj.description_en;
@@ -132,7 +134,7 @@ export default function RecentProjects({ showEmptyState = false }) {
                 >
                   {/* After Image */}
                   <img
-                    src={getLocalAsset(projectIndex * 2 + 1)}
+                    src={proj.after_img}
                     alt={isFr ? 'Après les travaux' : 'After the work'}
                     style={{
                       position: 'absolute',
@@ -173,7 +175,7 @@ export default function RecentProjects({ showEmptyState = false }) {
                     }}
                   >
                     <img
-                      src={getLocalAsset(projectIndex * 2)}
+                      src={proj.before_img}
                       alt={isFr ? 'Avant les travaux' : 'Before the work'}
                       style={{
                         position: 'absolute',

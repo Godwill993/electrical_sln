@@ -51,6 +51,7 @@ export default function FeaturedCatalog() {
         >
           {featuredItems.map((item, idx) => {
             const itemTitle = isFr ? item.title_fr : item.title_en;
+            const itemImage = item.images?.[0] || item.image_url;
             const waUrl = getWhatsAppLink(
               settings.whatsapp_raw || settings.whatsapp,
               `Bonjour Electrical Solutions, je souhaite commander l'équipement : ${itemTitle} (${window.location.origin}/catalog/${item.slug})`
@@ -70,19 +71,36 @@ export default function FeaturedCatalog() {
                 >
                   {/* Photo with Stock Availability Pill */}
                   <div style={{ position: 'relative', paddingTop: '65%', background: '#0b1938', overflow: 'hidden' }}>
-                    <img
-                      src={item.images[0]}
-                      alt={itemTitle}
-                      loading="lazy"
-                      style={{
-                        position: 'absolute',
-                        top: 0,
-                        left: 0,
-                        width: '100%',
-                        height: '100%',
-                        objectFit: 'cover'
-                      }}
-                    />
+                    {itemImage && (
+                      <img
+                        src={itemImage}
+                        alt={itemTitle}
+                        loading="lazy"
+                        style={{
+                          position: 'absolute',
+                          top: 0,
+                          left: 0,
+                          width: '100%',
+                          height: '100%',
+                          objectFit: 'cover'
+                        }}
+                      />
+                    )}
+                    {!itemImage && (
+                      <div
+                        aria-label={isFr ? 'Aucune photo du produit' : 'No product photo available'}
+                        style={{
+                          position: 'absolute',
+                          inset: 0,
+                          display: 'grid',
+                          placeItems: 'center',
+                          color: 'var(--text-muted)',
+                          fontSize: '0.85rem'
+                        }}
+                      >
+                        {isFr ? 'Photo non disponible' : 'Photo unavailable'}
+                      </div>
+                    )}
 
                     {/* Stock pill */}
                     <span

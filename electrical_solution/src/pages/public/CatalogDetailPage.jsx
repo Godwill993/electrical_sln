@@ -6,7 +6,6 @@ import { SAMPLE_CATALOG_ITEMS } from '../../lib/constants';
 import { useSettings } from '../../context/SettingsContext';
 import { getWhatsAppLink } from '../../lib/imageUtils';
 import { trackItemView, supabase, isSupabaseConfigured } from '../../lib/supabase';
-import { getLocalAsset } from '../../assets';
 
 export default function CatalogDetailPage() {
   const { slug } = useParams();
@@ -44,7 +43,10 @@ export default function CatalogDetailPage() {
 
   const title = isFr ? item.title_fr : item.title_en;
   const desc = isFr ? item.description_fr : item.description_en;
-  const images = [getLocalAsset(0), getLocalAsset(1), getLocalAsset(2)];
+  const images = [
+    ...(Array.isArray(item.images) ? item.images : []),
+    ...(item.image_url ? [item.image_url] : [])
+  ].filter(Boolean);
 
   const waOrderUrl = getWhatsAppLink(
     settings.whatsapp_raw || settings.whatsapp,
@@ -91,23 +93,39 @@ export default function CatalogDetailPage() {
                 overflow: 'hidden',
                 border: '1px solid var(--border-subtle)',
                 marginBottom: '1rem',
-                cursor: 'zoom-in'
+                cursor: images.length ? 'zoom-in' : 'default'
               }}
-              onClick={() => setZoomOpen(true)}
+              onClick={() => images.length && setZoomOpen(true)}
             >
-              <img
-                src={images[activeImgIndex]}
-                alt={title}
-                style={{
-                  position: 'absolute',
-                  top: 0,
-                  left: 0,
-                  width: '100%',
-                  height: '100%',
-                  objectFit: 'cover'
-                }}
-              />
-              <button
+              {images.length > 0 ? (
+                <img
+                  src={images[activeImgIndex]}
+                  alt={title}
+                  style={{
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover'
+                  }}
+                />
+              ) : (
+                <div
+                  aria-label={isFr ? 'Aucune photo du produit' : 'No product photo available'}
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    display: 'grid',
+                    placeItems: 'center',
+                    color: 'var(--text-muted)',
+                    fontSize: '0.9rem'
+                  }}
+                >
+                  {isFr ? 'Photo non disponible' : 'Photo unavailable'}
+                </div>
+              )}
+              {images.length > 0 && <button
                 type="button"
                 aria-label="Zoom image"
                 style={{
@@ -126,7 +144,7 @@ export default function CatalogDetailPage() {
                 }}
               >
                 <ZoomIn size={18} />
-              </button>
+              </button>}
             </div>
 
             {/* Thumbnail Row */}
@@ -212,7 +230,7 @@ export default function CatalogDetailPage() {
       </div>
 
       {/* Full-Screen Zoom Modal */}
-      {zoomOpen && (
+      {zoomOpen && images.length > 0 && (
         <div
           onClick={() => setZoomOpen(false)}
           style={{

@@ -16,7 +16,6 @@ import { SAMPLE_CATALOG_ITEMS, CATEGORIES } from '../../lib/constants';
 import ImageUploader from '../../components/admin/ImageUploader';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { useToast } from '../../context/ToastContext';
-import { getLocalAsset } from '../../assets';
 
 export default function AdminCatalogPage() {
   const { showToast } = useToast();
@@ -240,10 +239,8 @@ export default function AdminCatalogPage() {
 
       {/* Items Table / Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1.25rem' }}>
-        {filteredItems.map((item, itemIndex) => {
-          const coverImg = Array.isArray(item.images) && item.images.length > 0
-            ? getLocalAsset(itemIndex)
-            : getLocalAsset(0);
+        {filteredItems.map((item) => {
+          const coverImg = item.images?.[0] || item.image_url;
 
           return (
             <div
@@ -259,11 +256,28 @@ export default function AdminCatalogPage() {
             >
               {/* Cover Image & Badges */}
               <div style={{ position: 'relative', paddingTop: '55%', background: '#0a101d' }}>
-                <img
-                  src={coverImg}
-                  alt={item.title_fr}
-                  style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover' }}
-                />
+                {coverImg && (
+                  <img
+                    src={coverImg}
+                    alt={item.title_fr}
+                    style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+                  />
+                )}
+                {!coverImg && (
+                  <div
+                    aria-label="Aucune photo du produit"
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      display: 'grid',
+                      placeItems: 'center',
+                      color: 'var(--text-muted)',
+                      fontSize: '0.85rem'
+                    }}
+                  >
+                    Photo non disponible
+                  </div>
+                )}
 
                 <div style={{ position: 'absolute', top: '8px', right: '8px', display: 'flex', gap: '6px' }}>
                   <button

@@ -6,7 +6,6 @@ import { SAMPLE_CATALOG_ITEMS, CATEGORIES } from '../../lib/constants';
 import { getWhatsAppLink } from '../../lib/imageUtils';
 import { useSettings } from '../../context/SettingsContext';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
-import { getLocalAsset } from '../../assets';
 
 export default function CatalogPage() {
   const { t, i18n } = useTranslation();
@@ -172,7 +171,7 @@ export default function CatalogPage() {
                 settings.whatsapp_raw || settings.whatsapp,
                 `Bonjour Electrical Solutions, je suis intéressé par : ${title} (${window.location.origin}/catalog/${item.slug})`
               );
-              const coverImg = getLocalAsset(filteredItems.indexOf(item));
+              const coverImg = item.images?.[0] || item.image_url;
 
               return (
                 <div
@@ -187,19 +186,35 @@ export default function CatalogPage() {
                 >
                   {/* Image */}
                   <div style={{ position: 'relative', paddingTop: '75%', background: '#0a101d', overflow: 'hidden' }}>
-                    <img
-                      src={coverImg}
-                      alt={title}
-                      loading="lazy"
-                      style={{
-                        position: 'absolute',
-                        top: 0,
-                        left: 0,
-                        width: '100%',
-                        height: '100%',
-                        objectFit: 'cover'
-                      }}
-                    />
+                    {coverImg ? (
+                      <img
+                        src={coverImg}
+                        alt={title}
+                        loading="lazy"
+                        style={{
+                          position: 'absolute',
+                          top: 0,
+                          left: 0,
+                          width: '100%',
+                          height: '100%',
+                          objectFit: 'cover'
+                        }}
+                      />
+                    ) : (
+                      <div
+                        aria-label={isFr ? 'Aucune photo du produit' : 'No product photo available'}
+                        style={{
+                          position: 'absolute',
+                          inset: 0,
+                          display: 'grid',
+                          placeItems: 'center',
+                          color: 'var(--text-muted)',
+                          fontSize: '0.85rem'
+                        }}
+                      >
+                        {isFr ? 'Photo non disponible' : 'Photo unavailable'}
+                      </div>
+                    )}
                     {item.badge && (
                       <span
                         style={{
