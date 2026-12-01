@@ -17,7 +17,7 @@ import {
   Check
 } from 'lucide-react';
 import { SERVICES } from '../../lib/constants';
-import { getLocalAsset } from '../../assets';
+import { getServiceImage, getLocalAsset } from '../../assets';
 import { ScrollReveal } from '../common/MotionPrimitives';
 
 const iconMap = {
@@ -114,7 +114,7 @@ export default function ServicesBento() {
                     }}
                   >
                     <img
-                      src={getLocalAsset(meta.assetIdx)}
+                      src={getServiceImage(srv.id, meta.assetIdx)}
                       alt={isFr ? srv.titleFr : srv.titleEn}
                       loading="lazy"
                       style={{

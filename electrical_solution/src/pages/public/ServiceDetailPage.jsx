@@ -22,7 +22,7 @@ import {
 import { SERVICES, SAMPLE_CATALOG_ITEMS } from '../../lib/constants';
 import { useSettings } from '../../context/SettingsContext';
 import { getWhatsAppLink } from '../../lib/imageUtils';
-import { getLocalAsset } from '../../assets';
+import { getServiceImage } from '../../assets';
 
 const iconMap = {
   Home,
@@ -156,7 +156,7 @@ export default function ServiceDetailPage() {
             }}
           >
             <img
-              src={getLocalAsset(SERVICES.findIndex((s) => s.slug === slug))}
+              src={getServiceImage(service.id, SERVICES.findIndex((s) => s.slug === slug))}
               alt={title}
               style={{ width: '100%', height: '100%', objectFit: 'cover' }}
             />
@@ -223,7 +223,7 @@ export default function ServiceDetailPage() {
                 <div key={item.id} className="glass-card" style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
                   <div style={{ position: 'relative', paddingTop: '65%', background: '#0a101d' }}>
                     <img
-                      src={getLocalAsset(0)}
+                      src={getServiceImage(service.id)}
                       alt={itemTitle}
                       style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover' }}
                     />

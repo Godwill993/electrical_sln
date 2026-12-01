@@ -4,7 +4,7 @@ import { Phone, Mail, MapPin, Clock, MessageCircle, AlertTriangle } from 'lucide
 import { useSettings } from '../../context/SettingsContext';
 import { getWhatsAppLink } from '../../lib/imageUtils';
 import QuoteFormSection from '../../components/home/QuoteFormSection';
-import { getLocalAsset } from '../../assets';
+import { getServiceImage } from '../../assets';
 import { ScrollReveal } from '../../components/common/MotionPrimitives';
 
 export default function ContactPage() {
@@ -50,8 +50,8 @@ export default function ContactPage() {
             </div>
             <div style={{ height: '210px', borderRadius: '18px', overflow: 'hidden', border: '3px solid #ffffff', boxShadow: 'var(--shadow-raised)' }}>
               <img
-                src={getLocalAsset(2)}
-                alt={isFr ? 'Atelier Electrical Solutions à Yaoundé' : 'Electrical Solutions workshop in Yaoundé'}
+                src={getServiceImage('electrical-repairs')}
+                alt={isFr ? 'Travaux de réparation électrique' : 'Electrical repair work'}
                 style={{ width: '100%', height: '100%', objectFit: 'cover' }}
               />
             </div>

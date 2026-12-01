@@ -16,7 +16,7 @@ import {
   CheckCircle2
 } from 'lucide-react';
 import { SERVICES, SERVICE_CATEGORIES } from '../../lib/constants';
-import { getLocalAsset } from '../../assets';
+import { getServiceImage } from '../../assets';
 import { ScrollReveal } from '../../components/common/MotionPrimitives';
 
 const iconMap = {
@@ -113,7 +113,7 @@ export default function ServicesPage() {
                   <div>
                     <div style={{ height: '165px', position: 'relative', overflow: 'hidden', borderBottom: '1px solid var(--border-hairline)' }}>
                       <img
-                        src={getLocalAsset(idx)}
+                        src={getServiceImage(srv.id, idx)}
                         alt={title}
                         loading="lazy"
                         style={{ width: '100%', height: '100%', objectFit: 'cover' }}
