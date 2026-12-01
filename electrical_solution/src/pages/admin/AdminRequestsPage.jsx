@@ -1,23 +1,15 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Inbox,
   Search,
-  Filter,
   Phone,
   MessageCircle,
   Trash2,
-  Download,
-  Calendar,
-  User,
-  Clock,
-  CheckCircle2,
-  AlertTriangle,
-  FileText
+  Download
 } from 'lucide-react';
-import { supabase, isSupabaseConfigured } from '../../lib/supabase';
+import { supabase } from '../../lib/supabase';
 import { getWhatsAppLink } from '../../lib/imageUtils';
 import { useToast } from '../../context/ToastContext';
-import { SERVICES } from '../../lib/constants';
 
 const STATUS_OPTIONS = [
   { value: 'new', label: 'Nouveau', color: '#2563eb' },
@@ -34,28 +26,49 @@ export default function AdminRequestsPage() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [loading, setLoading] = useState(true);
-  const [selectedReq, setSelectedReq] = useState(null);
+  const [loadError, setLoadError] = useState('');
+  const [attachmentError, setAttachmentError] = useState('');
 
-  // Load requests
   const loadRequests = async () => {
-    setLoading(true);
-    if (isSupabaseConfigured()) {
-      try {
-        const { data, error } = await supabase
-          .from('requests')
-          .select('*')
-          .order('created_at', { ascending: false });
+    try {
+      const { data, error } = await supabase
+        .from('requests')
+        .select('*')
+        .order('created_at', { ascending: false });
 
-        if (error) throw error;
-        setRequests(data || []);
-      } catch (err) {
-        console.warn('Requests load note:', err);
-      } finally {
-        setLoading(false);
-      }
-    } else {
-      const local = JSON.parse(localStorage.getItem('es_requests') || '[]');
-      setRequests(Array.isArray(local) ? local : []);
+      if (error) throw error;
+
+      setAttachmentError('');
+      const withPhotoLinks = await Promise.all((data || []).map(async (request) => {
+        const storedPath = request.photo_url;
+        const pathMatch = storedPath?.match(/\/object\/(?:public|sign)\/request-uploads\/(.+)$/);
+        const path = pathMatch
+          ? decodeURIComponent(pathMatch[1].split('?')[0])
+          : storedPath && !/^https?:\/\//i.test(storedPath) ? storedPath : null;
+
+        if (!path) {
+          if (storedPath) setAttachmentError('Certains fichiers joints ne peuvent pas être ouverts. Vérifiez le dossier de stockage request-uploads.');
+          return request;
+        }
+        try {
+          const { data: signedUrl, error: signedUrlError } = await supabase.storage
+            .from('request-uploads')
+            .createSignedUrl(path, 60 * 60);
+          if (signedUrlError) throw signedUrlError;
+          if (!signedUrl?.signedUrl) throw new Error('Supabase did not return a signed request attachment URL.');
+          return { ...request, photo_display_url: signedUrl.signedUrl };
+        } catch (attachmentLoadError) {
+          console.error('Request attachment link could not be created:', attachmentLoadError);
+          setAttachmentError('Certains fichiers joints ne peuvent pas être ouverts. Vérifiez les règles du dossier request-uploads.');
+          return request;
+        }
+      }));
+
+      setRequests(withPhotoLinks);
+    } catch (err) {
+      console.error('Requests load failed:', err);
+      setLoadError(`Impossible de charger les demandes : ${err.message}`);
+    } finally {
       setLoading(false);
     }
   };
@@ -64,28 +77,26 @@ export default function AdminRequestsPage() {
     loadRequests();
   }, []);
 
-  // Update Status
   const handleStatusChange = async (reqId, newStatus) => {
-    const updated = requests.map((r) => (r.id === reqId ? { ...r, status: newStatus } : r));
-    setRequests(updated);
-
-    if (isSupabaseConfigured()) {
-      await supabase.from('requests').update({ status: newStatus }).eq('id', reqId);
-    } else {
-      localStorage.setItem('es_requests', JSON.stringify(updated));
+    try {
+      const { error } = await supabase.from('requests').update({ status: newStatus }).eq('id', reqId);
+      if (error) throw error;
+      setRequests((current) => current.map((request) => request.id === reqId ? { ...request, status: newStatus } : request));
+      showToast(`Statut mis à jour : ${newStatus}`, 'success');
+    } catch (err) {
+      console.error('Request status update failed:', err);
+      showToast(`Échec de la mise à jour : ${err.message}`, 'error');
     }
-    showToast(`Statut mis à jour : ${newStatus}`, 'success');
   };
 
-  // Update Notes
   const handleNotesChange = async (reqId, notes) => {
-    const updated = requests.map((r) => (r.id === reqId ? { ...r, internal_notes: notes } : r));
-    setRequests(updated);
-
-    if (isSupabaseConfigured()) {
-      await supabase.from('requests').update({ internal_notes: notes }).eq('id', reqId);
-    } else {
-      localStorage.setItem('es_requests', JSON.stringify(updated));
+    try {
+      const { error } = await supabase.from('requests').update({ internal_notes: notes }).eq('id', reqId);
+      if (error) throw error;
+      setRequests((current) => current.map((request) => request.id === reqId ? { ...request, internal_notes: notes } : request));
+    } catch (err) {
+      console.error('Request notes update failed:', err);
+      showToast(`Échec de l'enregistrement des notes : ${err.message}`, 'error');
     }
   };
 
@@ -93,53 +104,48 @@ export default function AdminRequestsPage() {
   const handleDelete = async (reqId) => {
     if (!window.confirm('Confirmez-vous la suppression définitive de cette demande ?')) return;
 
-    const filtered = requests.filter((r) => r.id !== reqId);
-    setRequests(filtered);
-
-    if (isSupabaseConfigured()) {
-      await supabase.from('requests').delete().eq('id', reqId);
-    } else {
-      localStorage.setItem('es_requests', JSON.stringify(filtered));
+    try {
+      const { error } = await supabase.from('requests').delete().eq('id', reqId);
+      if (error) throw error;
+      setRequests((current) => current.filter((request) => request.id !== reqId));
+      showToast('Demande supprimée', 'info');
+    } catch (err) {
+      console.error('Request delete failed:', err);
+      showToast(`Échec de la suppression : ${err.message}`, 'error');
     }
-    showToast('Demande supprimée', 'info');
   };
 
-  // Export to CSV
   const exportCSV = () => {
     const headers = ['ID', 'Nom', 'Téléphone', 'Ville', 'Service', 'Message', 'Statut', 'Date'];
-    const rows = filteredRequests.map((r) => [
-      r.id,
-      `"${r.name}"`,
-      `"${r.phone}"`,
-      `"${r.city}"`,
-      `"${r.service_id}"`,
-      `"${r.message.replace(/"/g, '""')}"`,
-      r.status,
-      r.created_at
-    ]);
-
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
+    const escapeCell = (value) => {
+      const safeValue = String(value ?? '').replace(/^[\s]*([=+\-@])/, "'$1");
+      return `"${safeValue.replace(/"/g, '""')}"`;
+    };
+    const rows = filteredRequests.map((request) => [
+      request.id, request.name, request.phone, request.city, request.service_id,
+      request.message, request.status, request.created_at
+    ].map(escapeCell).join(','));
+    const csvContent = [headers.map(escapeCell).join(','), ...rows].join('\r\n');
+    const url = URL.createObjectURL(new Blob(['\uFEFF', csvContent], { type: 'text/csv;charset=utf-8' }));
     const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
+    link.setAttribute('href', url);
     link.setAttribute('download', `demandes_electrical_solutions_${new Date().toISOString().split('T')[0]}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 0);
   };
 
-  const filteredRequests = useMemo(() => {
-    return requests.filter((r) => {
-      const matchesSearch =
-        r.name.toLowerCase().includes(search.toLowerCase()) ||
-        r.phone.includes(search) ||
-        r.city?.toLowerCase().includes(search.toLowerCase()) ||
-        r.message?.toLowerCase().includes(search.toLowerCase());
+  const filteredRequests = requests.filter((request) => {
+    const matchesSearch =
+      (request.name || '').toLowerCase().includes(search.toLowerCase()) ||
+      (request.phone || '').includes(search) ||
+      request.city?.toLowerCase().includes(search.toLowerCase()) ||
+      request.message?.toLowerCase().includes(search.toLowerCase());
 
-      const matchesStatus = statusFilter === 'all' || r.status === statusFilter;
-      return matchesSearch && matchesStatus;
-    });
-  }, [requests, search, statusFilter]);
+    const matchesStatus = statusFilter === 'all' || request.status === statusFilter;
+    return matchesSearch && matchesStatus;
+  });
 
   return (
     <div>
@@ -161,11 +167,14 @@ export default function AdminRequestsPage() {
           </p>
         </div>
 
-        <button onClick={exportCSV} className="btn-glass" style={{ height: '42px', fontSize: '0.85rem' }}>
+        <button onClick={exportCSV} disabled={loading || Boolean(loadError)} className="btn-glass" style={{ height: '42px', fontSize: '0.85rem' }}>
           <Download size={16} />
           <span>Exporter CSV</span>
         </button>
       </div>
+
+      {loadError && <div role="alert" className="glass-card" style={{ padding: '1rem', marginBottom: '1.5rem', color: 'var(--status-danger)' }}>{loadError}</div>}
+      {attachmentError && <div role="alert" className="glass-card" style={{ padding: '1rem', marginBottom: '1.5rem', color: 'var(--status-warning)' }}>{attachmentError}</div>}
 
       {/* Filter and Search Bar */}
       <div
@@ -213,7 +222,9 @@ export default function AdminRequestsPage() {
       </div>
 
       {/* Requests List */}
-      {filteredRequests.length === 0 ? (
+      {loading ? (
+        <div className="glass-card" style={{ padding: '3rem 1.5rem', textAlign: 'center', color: 'var(--text-secondary)' }}>Chargement des demandes...</div>
+      ) : loadError ? null : filteredRequests.length === 0 ? (
         <div className="glass-card" style={{ padding: '3rem 1.5rem', textAlign: 'center', color: 'var(--text-secondary)' }}>
           <Inbox size={42} style={{ margin: '0 auto 1rem auto', opacity: 0.5 }} />
           <p>Aucune demande ne correspond à ce filtre.</p>
@@ -305,9 +316,9 @@ export default function AdminRequestsPage() {
                 </div>
 
                 {/* Optional Attached Photo */}
-                {req.photo_url && (
+                {req.photo_display_url && (
                   <div>
-                    <a href={req.photo_url} target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.82rem', color: 'var(--accent-cyan)', textDecoration: 'underline' }}>
+                    <a href={req.photo_display_url} target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.82rem', color: 'var(--accent-cyan)', textDecoration: 'underline' }}>
                       Voir la photo jointe par le client →
                     </a>
                   </div>

@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Send, CheckCircle2, MessageCircle, AlertCircle, Upload, ShieldCheck, FileText } from 'lucide-react';
+import { Send, CheckCircle2, MessageCircle, AlertCircle, Upload, ShieldCheck } from 'lucide-react';
 import { useSettings } from '../../context/SettingsContext';
 import { SERVICES, CITIES_SERVED } from '../../lib/constants';
 import { getWhatsAppLink, compressImage } from '../../lib/imageUtils';
@@ -79,12 +79,8 @@ export default function QuoteFormSection() {
           .from('request-uploads')
           .upload(fileName, selectedFile);
 
-        if (!uploadError) {
-          const { data: urlData } = supabase.storage
-            .from('request-uploads')
-            .getPublicUrl(fileName);
-          photoUrl = urlData?.publicUrl || null;
-        }
+        if (uploadError) throw uploadError;
+        photoUrl = fileName;
       }
 
       const requestPayload = {

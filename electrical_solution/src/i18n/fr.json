@@ -64,6 +64,17 @@
     "after": "Après",
     "dragHint": "Faites glisser pour comparer les photos"
   },
+  "promotions": {
+    "eyebrow": "Promotions en cours",
+    "title": "Promotions",
+    "previous": "Promotion précédente",
+    "next": "Promotion suivante",
+    "goTo": "Voir la promotion",
+    "learnMore": "Découvrir l’offre",
+    "pause": "Mettre en pause",
+    "resume": "Reprendre la promotion",
+    "close": "Fermer la promotion"
+  },
   "faq": {
     "title": "Questions fréquentes",
     "subtitle": "Des réponses simples sur l’électricité, les caméras, les portails et les ascenseurs."

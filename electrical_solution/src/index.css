@@ -97,6 +97,7 @@
   --border-subtle:  var(--border-hairline);
   --border-amber:   rgba(212, 167, 53, 0.38);
   --bg-secondary:   var(--navy-900);
+  --bg-primary:     var(--navy-950);
   --bg-surface:     var(--navy-850);
   --signal-green:   var(--status-live);
   --font-display:   var(--font-heading);

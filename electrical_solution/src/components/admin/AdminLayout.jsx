@@ -3,13 +3,14 @@ import {
   LayoutDashboard,
   Inbox,
   ShoppingBag,
+  Megaphone,
   Sliders,
   Image as ImageIcon,
   Star,
-  LogOut,
-  Zap
+  LogOut
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { LOGO_URL } from '../../assets';
 
 export default function AdminLayout() {
   const { user, profile, role, loading, logout } = useAuth();
@@ -34,6 +35,7 @@ export default function AdminLayout() {
     { to: '/admin/requests', label: 'Demandes', icon: Inbox },
     { to: '/admin/catalog', label: 'Catalogue', icon: ShoppingBag },
     { to: '/admin/projects', label: 'Réalisations', icon: ImageIcon },
+    { to: '/admin/promotions', label: 'Promotions', icon: Megaphone },
     { to: '/admin/reviews', label: 'Avis', icon: Star },
     { to: '/admin/settings', label: 'Paramètres', icon: Sliders }
   ];
@@ -60,24 +62,10 @@ export default function AdminLayout() {
         <div>
           {/* Brand */}
           <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginBottom: '2.5rem' }}>
-            <div
-              style={{
-                width: '34px',
-                height: '34px',
-                borderRadius: '6px',
-                background: 'var(--amber-primary)',
-                color: '#000000',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0
-              }}
-            >
-              <Zap size={18} strokeWidth={2.8} />
-            </div>
+            <img src={LOGO_URL} alt="Electrical Solutions" style={{ width: '36px', height: '36px', borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }} />
             <div>
               <div style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1rem', color: 'var(--text-primary)' }}>
-                ELECTRICAL <span style={{ color: 'var(--amber-primary)' }}>PRO</span>
+                ELECTRICAL <span style={{ color: 'var(--amber-primary)' }}>SOLUTIONS</span>
               </div>
               <div style={{ fontSize: '0.62rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 600 }}>
                 Console de Gestion
@@ -189,7 +177,7 @@ export default function AdminLayout() {
           left: 0,
           right: 0,
           height: 'var(--bottom-bar-height)',
-          background: 'rgba(12, 19, 34, 0.95)',
+          background: 'rgba(255, 255, 255, 0.96)',
           backdropFilter: 'blur(20px)',
           WebkitBackdropFilter: 'blur(20px)',
           borderTop: '1px solid var(--border-subtle)',
@@ -209,7 +197,7 @@ export default function AdminLayout() {
             alignItems: 'center',
             gap: '4px',
             fontSize: '0.72rem',
-            color: location.pathname === '/admin/dashboard' ? 'var(--accent-yellow)' : 'var(--text-secondary)'
+            color: location.pathname === '/admin/dashboard' ? 'var(--site-blue)' : 'var(--text-secondary)'
           }}
         >
           <LayoutDashboard size={20} />
@@ -224,7 +212,7 @@ export default function AdminLayout() {
             alignItems: 'center',
             gap: '4px',
             fontSize: '0.72rem',
-            color: location.pathname === '/admin/requests' ? 'var(--accent-yellow)' : 'var(--text-secondary)'
+            color: location.pathname === '/admin/requests' ? 'var(--site-blue)' : 'var(--text-secondary)'
           }}
         >
           <Inbox size={20} />
@@ -244,6 +232,21 @@ export default function AdminLayout() {
         >
           <ShoppingBag size={20} />
           <span>Catalogue</span>
+        </Link>
+
+        <Link
+          to="/admin/promotions"
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: '4px',
+            fontSize: '0.72rem',
+            color: location.pathname === '/admin/promotions' ? 'var(--accent-yellow)' : 'var(--text-secondary)'
+          }}
+        >
+          <Megaphone size={20} />
+          <span>Promos</span>
         </Link>
 
         <Link

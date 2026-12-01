@@ -5,12 +5,17 @@ import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 
 export default function AdminSettingsPage() {
-  const { settings, updateSettings } = useSettings();
+  const { settings, loading: settingsLoading, error: settingsError, updateSettings, reloadSettings } = useSettings();
   const { role } = useAuth();
   const { showToast } = useToast();
 
-  const [form, setForm] = useState({ ...settings });
+  const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
+
+  const updateForm = (field, value) => {
+    setForm((current) => ({ ...(current || settings), [field]: value }));
+  };
+  const formValues = form || settings;
 
   // Restrict to Owner
   if (role !== 'owner') {
@@ -28,7 +33,8 @@ export default function AdminSettingsPage() {
     e.preventDefault();
     setSaving(true);
     try {
-      await updateSettings(form);
+      await updateSettings(formValues);
+      setForm(null);
       showToast('Coordonnées mises à jour.', 'success');
     } catch (err) {
       showToast(`Erreur: ${err.message}`, 'error');
@@ -46,6 +52,14 @@ export default function AdminSettingsPage() {
         </p>
       </div>
 
+      {settingsError && (
+        <div role="alert" className="glass-card" style={{ padding: '1rem', marginBottom: '1.5rem', color: 'var(--status-danger)' }}>
+          Impossible de charger les paramètres depuis Supabase : {settingsError}
+          <button type="button" className="btn-glass" onClick={reloadSettings} style={{ marginLeft: '1rem', minHeight: '36px' }}>Réessayer</button>
+        </div>
+      )}
+      {settingsLoading && <p role="status" style={{ color: 'var(--text-secondary)', marginBottom: '1rem' }}>Chargement des paramètres enregistrés...</p>}
+
       <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
         {/* Contact Numbers Section */}
         <div className="glass-card" style={{ padding: '2rem' }}>
@@ -59,8 +73,9 @@ export default function AdminSettingsPage() {
               <label className="form-label">Nom de l'entreprise</label>
               <input
                 type="text"
-                value={form.company_name}
-                onChange={(e) => setForm({ ...form, company_name: e.target.value })}
+                disabled={settingsLoading || Boolean(settingsError)}
+                value={formValues.company_name || ''}
+                onChange={(e) => updateForm('company_name', e.target.value)}
                 className="form-input"
               />
             </div>
@@ -69,8 +84,9 @@ export default function AdminSettingsPage() {
               <label className="form-label">Téléphone standard (Appels)</label>
               <input
                 type="text"
-                value={form.phone}
-                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                disabled={settingsLoading || Boolean(settingsError)}
+                value={formValues.phone || ''}
+                onChange={(e) => updateForm('phone', e.target.value)}
                 className="form-input"
               />
             </div>
@@ -79,8 +95,9 @@ export default function AdminSettingsPage() {
               <label className="form-label">Numéro WhatsApp affiché</label>
               <input
                 type="text"
-                value={form.whatsapp}
-                onChange={(e) => setForm({ ...form, whatsapp: e.target.value })}
+                disabled={settingsLoading || Boolean(settingsError)}
+                value={formValues.whatsapp || ''}
+                onChange={(e) => updateForm('whatsapp', e.target.value)}
                 className="form-input"
               />
             </div>
@@ -89,8 +106,9 @@ export default function AdminSettingsPage() {
               <label className="form-label">WhatsApp brut (ex: 237670000000)</label>
               <input
                 type="text"
-                value={form.whatsapp_raw}
-                onChange={(e) => setForm({ ...form, whatsapp_raw: e.target.value })}
+                disabled={settingsLoading || Boolean(settingsError)}
+                value={formValues.whatsapp_raw || ''}
+                onChange={(e) => updateForm('whatsapp_raw', e.target.value)}
                 className="form-input"
               />
             </div>
@@ -99,8 +117,9 @@ export default function AdminSettingsPage() {
               <label className="form-label">Numéro à contacter pour les dépannages</label>
               <input
                 type="text"
-                value={form.emergency_phone}
-                onChange={(e) => setForm({ ...form, emergency_phone: e.target.value })}
+                disabled={settingsLoading || Boolean(settingsError)}
+                value={formValues.emergency_phone || ''}
+                onChange={(e) => updateForm('emergency_phone', e.target.value)}
                 className="form-input"
               />
             </div>
@@ -109,8 +128,9 @@ export default function AdminSettingsPage() {
               <label className="form-label">Email de contact</label>
               <input
                 type="email"
-                value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                disabled={settingsLoading || Boolean(settingsError)}
+                value={formValues.email || ''}
+                onChange={(e) => updateForm('email', e.target.value)}
                 className="form-input"
               />
             </div>
@@ -120,8 +140,9 @@ export default function AdminSettingsPage() {
             <label className="form-label">Adresse physique du siège</label>
             <input
               type="text"
-              value={form.address}
-              onChange={(e) => setForm({ ...form, address: e.target.value })}
+              disabled={settingsLoading || Boolean(settingsError)}
+              value={formValues.address || ''}
+              onChange={(e) => updateForm('address', e.target.value)}
               className="form-input"
             />
           </div>
@@ -129,7 +150,7 @@ export default function AdminSettingsPage() {
 
         {/* Submit */}
         <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-          <button type="submit" disabled={saving} className="btn-primary" style={{ padding: '0 2.5rem', height: '50px' }}>
+          <button type="submit" disabled={saving || settingsLoading || Boolean(settingsError)} className="btn-primary" style={{ padding: '0 2.5rem', height: '50px' }}>
             <Save size={18} />
             <span>{saving ? 'Enregistrement...' : 'Enregistrer les Modifications'}</span>
           </button>

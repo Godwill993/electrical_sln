@@ -64,6 +64,17 @@
     "after": "After",
     "dragHint": "Move the slider to compare the photos"
   },
+  "promotions": {
+    "eyebrow": "Current promotions",
+    "title": "Promotions",
+    "previous": "Previous promotion",
+    "next": "Next promotion",
+    "goTo": "Go to promotion",
+    "learnMore": "Discover the offer",
+    "pause": "Pause promotion",
+    "resume": "Resume promotion",
+    "close": "Close promotion"
+  },
   "faq": {
     "title": "Common questions",
     "subtitle": "Simple answers to common questions about electrical work, cameras, gates and lifts."

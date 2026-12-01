@@ -1,5 +1,5 @@
-import React from 'react';
 import HeroSection from '../../components/home/HeroSection';
+import FlyerCarousel from '../../components/home/FlyerCarousel';
 import TrustBadges from '../../components/home/TrustBadges';
 import ServicesBento from '../../components/home/ServicesBento';
 import FeaturedCatalog from '../../components/home/FeaturedCatalog';
@@ -14,6 +14,7 @@ export default function HomePage() {
   return (
     <div className="home-page">
       <HeroSection />
+      <FlyerCarousel />
       <TrustBadges />
       <ServicesBento />
       <FeaturedCatalog />

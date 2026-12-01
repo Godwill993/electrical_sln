@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Upload, X, CheckCircle, Image as ImageIcon, Sparkles } from 'lucide-react';
+import { useState } from 'react';
+import { Upload, X } from 'lucide-react';
 import { compressImage } from '../../lib/imageUtils';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { useToast } from '../../context/ToastContext';
@@ -16,6 +16,12 @@ export default function ImageUploader({ images = [], onChange, bucket = 'catalog
     const files = Array.from(e.target.files || []);
     if (files.length === 0) return;
 
+    if (!isSupabaseConfigured()) {
+      showToast('Configurez Supabase avant de téléverser des images.', 'error');
+      e.target.value = '';
+      return;
+    }
+
     setUploading(true);
     const newImageUrls = [];
 
@@ -24,34 +30,21 @@ export default function ImageUploader({ images = [], onChange, bucket = 'catalog
         // Compress client-side
         const compressed = await compressImage(file, 1600, 0.8);
 
-        if (isSupabaseConfigured()) {
-          const fileExt = compressed.name.split('.').pop();
-          const fileName = `${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
+        const fileExt = compressed.name.split('.').pop();
+        const fileName = `${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
 
-          const { error: uploadError } = await supabase.storage
-            .from(bucket)
-            .upload(fileName, compressed);
+        const { error: uploadError } = await supabase.storage
+          .from(bucket)
+          .upload(fileName, compressed);
 
-          if (uploadError) throw uploadError;
+        if (uploadError) throw uploadError;
 
-          const { data: urlData } = supabase.storage
-            .from(bucket)
-            .getPublicUrl(fileName);
+        const { data: urlData } = supabase.storage
+          .from(bucket)
+          .getPublicUrl(fileName);
 
-          if (urlData?.publicUrl) {
-            newImageUrls.push(urlData.publicUrl);
-          }
-        } else {
-          // Local data URL preview for demo
-          const reader = new FileReader();
-          await new Promise((resolve) => {
-            reader.onload = (event) => {
-              newImageUrls.push(event.target.result);
-              resolve();
-            };
-            reader.readAsDataURL(compressed);
-          });
-        }
+        if (!urlData?.publicUrl) throw new Error('Supabase did not return an image URL.');
+        newImageUrls.push(urlData.publicUrl);
       } catch (err) {
         console.error('Upload error:', err);
         showToast(`Erreur d'upload: ${err.message}`, 'error');
@@ -59,6 +52,7 @@ export default function ImageUploader({ images = [], onChange, bucket = 'catalog
     }
 
     setUploading(false);
+    e.target.value = '';
     if (newImageUrls.length > 0) {
       onChange([...images, ...newImageUrls]);
       showToast(`${newImageUrls.length} image(s) ajoutée(s) et compressée(s) !`, 'success');

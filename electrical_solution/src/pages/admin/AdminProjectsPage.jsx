@@ -1,13 +1,15 @@
-import React, { useState, useEffect } from 'react';
-import { Image as ImageIcon, Plus, Trash2, ArrowLeftRight, Check, X } from 'lucide-react';
-import { BEFORE_AFTER_PROJECTS } from '../../lib/constants';
+import { useState, useEffect } from 'react';
+import { Plus, Trash2, X } from 'lucide-react';
 import ImageUploader from '../../components/admin/ImageUploader';
-import { supabase, isSupabaseConfigured } from '../../lib/supabase';
+import { supabase } from '../../lib/supabase';
 import { useToast } from '../../context/ToastContext';
 
 export default function AdminProjectsPage() {
   const { showToast } = useToast();
   const [projects, setProjects] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [saving, setSaving] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [formData, setFormData] = useState({
     title_fr: '',
@@ -19,21 +21,28 @@ export default function AdminProjectsPage() {
     description_en: ''
   });
 
-  const loadProjects = () => {
-    if (isSupabaseConfigured()) {
-      supabase.from('projects').select('*').then(({ data }) => {
-        if (data && data.length > 0) setProjects(data);
-        else setProjects(BEFORE_AFTER_PROJECTS);
-      });
-    } else {
-      const saved = JSON.parse(localStorage.getItem('es_projects') || 'null');
-      setProjects(saved || BEFORE_AFTER_PROJECTS);
+  const loadProjects = async () => {
+    try {
+      const { data, error } = await supabase.from('projects').select('*').order('created_at', { ascending: false });
+      if (error) throw error;
+      setProjects(data || []);
+    } catch (err) {
+      console.error('Projects load failed:', err);
+      setLoadError(`Impossible de charger les réalisations : ${err.message}`);
+    } finally {
+      setLoading(false);
     }
   };
 
   useEffect(() => {
     loadProjects();
   }, []);
+
+  const retryLoadProjects = () => {
+    setLoading(true);
+    setLoadError('');
+    loadProjects();
+  };
 
   const handleSave = async (e) => {
     e.preventDefault();
@@ -42,36 +51,45 @@ export default function AdminProjectsPage() {
       return;
     }
 
-    const newProj = {
-      id: `proj-${Date.now()}`,
-      ...formData,
-      created_at: new Date().toISOString()
-    };
-
-    const updated = [newProj, ...projects];
-    setProjects(updated);
-
-    if (isSupabaseConfigured()) {
-      await supabase.from('projects').insert([newProj]);
-    } else {
-      localStorage.setItem('es_projects', JSON.stringify(updated));
+    setSaving(true);
+    try {
+      const { data, error } = await supabase.from('projects').insert(formData).select().single();
+      if (error) throw error;
+      setProjects((current) => [data, ...current]);
+      showToast('Chantier Avant/Après ajouté avec succès !', 'success');
+      setModalOpen(false);
+    } catch (err) {
+      console.error('Project save failed:', err);
+      showToast(`Échec de l'enregistrement : ${err.message}`, 'error');
+    } finally {
+      setSaving(false);
     }
-
-    showToast('Chantier Avant/Après ajouté avec succès !', 'success');
-    setModalOpen(false);
   };
 
   const handleDelete = async (id) => {
     if (!window.confirm('Supprimer cette réalisation ?')) return;
-    const filtered = projects.filter((p) => p.id !== id);
-    setProjects(filtered);
-
-    if (isSupabaseConfigured()) {
-      await supabase.from('projects').delete().eq('id', id);
-    } else {
-      localStorage.setItem('es_projects', JSON.stringify(filtered));
+    try {
+      const { error } = await supabase.from('projects').delete().eq('id', id);
+      if (error) throw error;
+      setProjects((current) => current.filter((project) => project.id !== id));
+      showToast('Réalisation supprimée', 'info');
+    } catch (err) {
+      console.error('Project delete failed:', err);
+      showToast(`Échec de la suppression : ${err.message}`, 'error');
     }
-    showToast('Réalisation supprimée', 'info');
+  };
+
+  const openNewProject = () => {
+    setFormData({
+      title_fr: '',
+      title_en: '',
+      location: 'Yaoundé, Cameroun',
+      before_img: '',
+      after_img: '',
+      description_fr: '',
+      description_en: ''
+    });
+    setModalOpen(true);
   };
 
   return (
@@ -84,12 +102,23 @@ export default function AdminProjectsPage() {
           </p>
         </div>
 
-        <button onClick={() => setModalOpen(true)} className="btn-primary" style={{ height: '44px', fontSize: '0.88rem' }}>
+        <button disabled={loading || Boolean(loadError)} onClick={openNewProject} className="btn-primary" style={{ height: '44px', fontSize: '0.88rem' }}>
           <Plus size={18} />
           <span>Ajouter un Chantier</span>
         </button>
       </div>
 
+      {loadError && (
+        <div role="alert" className="glass-card" style={{ padding: '1rem', marginBottom: '1.5rem', color: 'var(--status-danger)' }}>
+          {loadError}
+          <button type="button" className="btn-glass" onClick={retryLoadProjects} style={{ marginLeft: '1rem', minHeight: '36px' }}>Réessayer</button>
+        </div>
+      )}
+      {loading ? (
+        <div className="glass-card" style={{ padding: '3rem 1.5rem', textAlign: 'center', color: 'var(--text-secondary)' }}>Chargement des réalisations...</div>
+      ) : loadError ? null : projects.length === 0 ? (
+        <div className="glass-card" style={{ padding: '3rem 1.5rem', textAlign: 'center', color: 'var(--text-secondary)' }}>Aucune réalisation enregistrée.</div>
+      ) : (
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '1.5rem' }}>
         {projects.map((proj) => (
           <div key={proj.id} className="glass-card" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
@@ -125,6 +154,7 @@ export default function AdminProjectsPage() {
           </div>
         ))}
       </div>
+      )}
 
       {modalOpen && (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(7, 11, 20, 0.85)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
@@ -143,6 +173,17 @@ export default function AdminProjectsPage() {
                   placeholder="Ex: Rénovation Armoire Électrique Villa Bastos"
                   value={formData.title_fr}
                   onChange={(e) => setFormData({ ...formData, title_fr: e.target.value })}
+                  className="form-input"
+                />
+              </div>
+
+              <div className="form-group" style={{ margin: 0 }}>
+                <label className="form-label">Titre en anglais *</label>
+                <input
+                  type="text"
+                  required
+                  value={formData.title_en}
+                  onChange={(e) => setFormData({ ...formData, title_en: e.target.value })}
                   className="form-input"
                 />
               </div>
@@ -206,7 +247,7 @@ export default function AdminProjectsPage() {
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '1rem' }}>
                 <button type="button" onClick={() => setModalOpen(false)} className="btn-glass">Annuler</button>
-                <button type="submit" className="btn-primary">Enregistrer le Chantier</button>
+                <button type="submit" disabled={saving} className="btn-primary">{saving ? 'Enregistrement...' : 'Enregistrer le Chantier'}</button>
               </div>
             </form>
           </div>

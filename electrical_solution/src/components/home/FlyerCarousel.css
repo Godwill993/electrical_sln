@@ -1,0 +1,224 @@
+.promo-rail {
+  padding: 2.5rem 0;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-secondary);
+}
+
+.promo-rail__inner {
+  width: min(100% - 2.5rem, var(--container-max));
+  margin: 0 auto;
+}
+
+.promo-rail__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.promo-rail__eyebrow,
+.promo-rail__active-label {
+  display: inline-block;
+  margin-bottom: 0.4rem;
+  color: var(--site-blue);
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.promo-rail__heading {
+  font-size: 1.45rem;
+  line-height: 1.2;
+}
+
+.promo-rail__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.promo-rail__count {
+  margin-right: 0.4rem;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.promo-rail__controls button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  min-height: 40px;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--bg-surface);
+  color: var(--site-blue);
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.promo-rail__controls button:hover {
+  background: var(--site-blue);
+  color: #fff;
+}
+
+.promo-rail__slide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 0.62fr);
+  min-height: 330px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  animation: promo-slide-in 320ms ease both;
+  touch-action: pan-y;
+}
+
+.promo-rail__copy {
+  align-self: center;
+  padding: clamp(1.5rem, 5vw, 3.5rem);
+}
+
+.promo-rail__progress {
+  width: min(100%, 300px);
+  height: 4px;
+  margin-bottom: 1.5rem;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--border-subtle);
+}
+
+.promo-rail__progress span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: var(--site-gold);
+  animation: promo-rail-progress var(--rotation-duration) linear forwards;
+  animation-play-state: running;
+}
+
+.promo-rail__progress span.is-paused {
+  animation-play-state: paused;
+}
+
+.promo-rail__active-label {
+  color: var(--site-gold-hover);
+}
+
+.promo-rail__copy h3 {
+  max-width: 18ch;
+  margin-bottom: 0.75rem;
+  font-size: clamp(1.35rem, 2.4vw, 2rem);
+  line-height: 1.18;
+}
+
+.promo-rail__copy p {
+  max-width: 52ch;
+  color: var(--text-secondary);
+  font-size: 0.94rem;
+}
+
+.promo-rail__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 42px;
+  margin-top: 1.15rem;
+  padding: 0 0.9rem;
+  background: var(--site-blue);
+  color: #fff;
+  font-size: 0.83rem;
+  font-weight: 700;
+}
+
+.promo-rail__art {
+  display: grid;
+  min-height: 330px;
+  place-items: center;
+  padding: 1rem;
+  background: #e9eef4;
+}
+
+.promo-rail__art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 430px;
+  object-fit: contain;
+}
+
+@keyframes promo-rail-progress {
+  to { transform: scaleX(1); }
+}
+
+@keyframes promo-slide-in {
+  from { opacity: 0.55; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 700px) {
+  .promo-rail {
+    padding: 2rem 0;
+  }
+
+  .promo-rail__inner {
+    width: min(100% - 2rem, var(--container-max));
+  }
+
+  .promo-rail__header {
+    align-items: center;
+  }
+
+  .promo-rail__heading {
+    font-size: 1.25rem;
+  }
+
+  .promo-rail__controls {
+    gap: 0.25rem;
+  }
+
+  .promo-rail__count {
+    display: none;
+  }
+
+  .promo-rail__controls button {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    min-height: 36px;
+  }
+
+  .promo-rail__slide {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .promo-rail__copy {
+    padding: 1.35rem 1.25rem 1.1rem;
+  }
+
+  .promo-rail__progress {
+    margin-bottom: 1rem;
+  }
+
+  .promo-rail__art {
+    min-height: 0;
+    height: min(88vw, 390px);
+    padding: 0.65rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .promo-rail__slide,
+  .promo-rail__progress span {
+    animation: none;
+  }
+
+  .promo-rail__progress span {
+    transform: scaleX(1);
+  }
+}

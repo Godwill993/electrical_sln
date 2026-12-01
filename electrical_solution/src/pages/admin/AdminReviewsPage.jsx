@@ -1,49 +1,54 @@
-import React, { useState, useEffect } from 'react';
-import { Star, CheckCircle, EyeOff, Trash2, Plus, MessageSquare } from 'lucide-react';
-import { REVIEWS } from '../../lib/constants';
-import { supabase, isSupabaseConfigured } from '../../lib/supabase';
+import { useState, useEffect } from 'react';
+import { Star, CheckCircle, EyeOff, Trash2 } from 'lucide-react';
+import { supabase } from '../../lib/supabase';
 import { useToast } from '../../context/ToastContext';
 
 export default function AdminReviewsPage() {
   const { showToast } = useToast();
   const [reviews, setReviews] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   useEffect(() => {
-    if (isSupabaseConfigured()) {
-      supabase.from('reviews').select('*').order('created_at', { ascending: false }).then(({ data }) => {
-        if (data && data.length > 0) setReviews(data);
-        else setReviews(REVIEWS);
-      });
-    } else {
-      const saved = JSON.parse(localStorage.getItem('es_reviews') || 'null');
-      setReviews(saved || REVIEWS);
-    }
+    const loadReviews = async () => {
+      try {
+        const { data, error } = await supabase.from('reviews').select('*').order('created_at', { ascending: false });
+        if (error) throw error;
+        setReviews(data || []);
+      } catch (err) {
+        console.error('Reviews load failed:', err);
+        setLoadError(`Impossible de charger les avis : ${err.message}`);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadReviews();
   }, []);
 
   const toggleApproval = async (review) => {
     const nextVal = !review.approved;
-    const updated = reviews.map((r) => (r.id === review.id ? { ...r, approved: nextVal } : r));
-    setReviews(updated);
-
-    if (isSupabaseConfigured()) {
-      await supabase.from('reviews').update({ approved: nextVal }).eq('id', review.id);
-    } else {
-      localStorage.setItem('es_reviews', JSON.stringify(updated));
+    try {
+      const { error } = await supabase.from('reviews').update({ approved: nextVal }).eq('id', review.id);
+      if (error) throw error;
+      setReviews((current) => current.map((entry) => entry.id === review.id ? { ...entry, approved: nextVal } : entry));
+      showToast(nextVal ? 'Témoignage approuvé et publié' : 'Témoignage masqué', 'info');
+    } catch (err) {
+      console.error('Review approval update failed:', err);
+      showToast(`Échec de la mise à jour : ${err.message}`, 'error');
     }
-    showToast(nextVal ? 'Témoignage approuvé et publié' : 'Témoignage masqué', 'info');
   };
 
   const handleDelete = async (id) => {
     if (!window.confirm('Supprimer cet avis ?')) return;
-    const filtered = reviews.filter((r) => r.id !== id);
-    setReviews(filtered);
-
-    if (isSupabaseConfigured()) {
-      await supabase.from('reviews').delete().eq('id', id);
-    } else {
-      localStorage.setItem('es_reviews', JSON.stringify(filtered));
+    try {
+      const { error } = await supabase.from('reviews').delete().eq('id', id);
+      if (error) throw error;
+      setReviews((current) => current.filter((review) => review.id !== id));
+      showToast('Avis supprimé', 'info');
+    } catch (err) {
+      console.error('Review delete failed:', err);
+      showToast(`Échec de la suppression : ${err.message}`, 'error');
     }
-    showToast('Avis supprimé', 'info');
   };
 
   return (
@@ -55,6 +60,13 @@ export default function AdminReviewsPage() {
         </p>
       </div>
 
+      {loadError && <div role="alert" className="glass-card" style={{ padding: '1rem', marginBottom: '1.5rem', color: 'var(--status-danger)' }}>{loadError}</div>}
+
+      {loading ? (
+        <div className="glass-card" style={{ padding: '3rem 1.5rem', textAlign: 'center', color: 'var(--text-secondary)' }}>Chargement des avis...</div>
+      ) : loadError ? null : reviews.length === 0 ? (
+        <div className="glass-card" style={{ padding: '3rem 1.5rem', textAlign: 'center', color: 'var(--text-secondary)' }}>Aucun avis enregistré.</div>
+      ) : (
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '1.5rem' }}>
         {reviews.map((rev) => (
           <div
@@ -120,7 +132,7 @@ export default function AdminReviewsPage() {
           </div>
         ))}
       </div>
+      )}
     </div>
   );
 }
-

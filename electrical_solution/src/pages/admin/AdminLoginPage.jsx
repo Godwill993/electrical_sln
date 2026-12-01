@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { Zap, Lock, Mail, AlertCircle, Shield } from 'lucide-react';
+import { Lock, Mail, AlertCircle, Shield } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { isSupabaseConfigured } from '../../lib/supabase';
+import { LOGO_URL } from '../../assets';
 
 export default function AdminLoginPage() {
   const navigate = useNavigate();
@@ -44,22 +46,7 @@ export default function AdminLoginPage() {
       <div className="glass-card" style={{ maxWidth: '440px', width: '100%', padding: '2.5rem 2rem' }}>
         {/* Brand */}
         <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <div
-            style={{
-              width: '54px',
-              height: '54px',
-              borderRadius: '16px',
-              background: 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
-              color: '#ffffff',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              margin: '0 auto 1.25rem auto',
-              boxShadow: 'var(--glow-yellow)'
-            }}
-          >
-            <Zap size={30} strokeWidth={2.8} />
-          </div>
+          <img src={LOGO_URL} alt="Electrical Solutions" style={{ width: '58px', height: '58px', borderRadius: '50%', objectFit: 'cover', margin: '0 auto 1.25rem auto' }} />
           <h2 style={{ fontSize: '1.6rem', marginBottom: '0.4rem' }}>Espace Gestion</h2>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem' }}>
             Connexion réservée au propriétaire
@@ -86,6 +73,11 @@ export default function AdminLoginPage() {
           </div>
         )}
 
+        {!isSupabaseConfigured() ? (
+          <div role="alert" style={{ background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.3)', color: 'var(--status-danger)', padding: '1rem', borderRadius: 'var(--radius-md)', lineHeight: 1.5 }}>
+            Supabase n’est pas configuré. Ajoutez <code>VITE_SUPABASE_URL</code> et <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> à la configuration de déploiement, puis reconstruisez le site.
+          </div>
+        ) : (
         <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
           <div className="form-group" style={{ margin: 0 }}>
             <label className="form-label">Email professionnel</label>
@@ -129,6 +121,7 @@ export default function AdminLoginPage() {
             <span>{loading ? 'Vérification...' : 'Connexion propriétaire'}</span>
           </button>
         </form>
+        )}
 
         <div style={{ textAlign: 'center', marginTop: '1.5rem' }}>
           <Link to="/" style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>

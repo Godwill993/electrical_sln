@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import Navbar from './components/common/Navbar';
 import Footer from './components/common/Footer';
@@ -8,6 +8,7 @@ import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import { useAuth } from './context/AuthContext';
 import { Download, X } from 'lucide-react';
+import { isSupabaseConfigured } from './lib/supabase';
 
 // Lazy-loaded Public Pages for small bundle size & fast loading on Cameroon networks
 const HomePage = lazy(() => import('./pages/public/HomePage'));
@@ -28,6 +29,7 @@ const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage')
 const AdminRequestsPage = lazy(() => import('./pages/admin/AdminRequestsPage'));
 const AdminCatalogPage = lazy(() => import('./pages/admin/AdminCatalogPage'));
 const AdminProjectsPage = lazy(() => import('./pages/admin/AdminProjectsPage'));
+const AdminPromotionsPage = lazy(() => import('./pages/admin/AdminPromotionsPage'));
 const AdminReviewsPage = lazy(() => import('./pages/admin/AdminReviewsPage'));
 const AdminSettingsPage = lazy(() => import('./pages/admin/AdminSettingsPage'));
 
@@ -74,6 +76,21 @@ function LoadingFallback() {
         @keyframes spin { to { transform: rotate(360deg); } }
       `}</style>
     </div>
+  );
+}
+
+function ProductionConfigurationRequired() {
+  return (
+    <main role="alert" style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: '2rem', background: 'var(--bg-primary)' }}>
+      <section className="glass-card" style={{ maxWidth: '560px', padding: '2rem' }}>
+        <h1 style={{ marginBottom: '0.75rem' }}>Configuration requise</h1>
+        <p style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+          Ce site de production ne peut pas démarrer sans sa configuration Supabase. Définissez
+          {' '}<code>VITE_SUPABASE_URL</code> et <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> dans
+          l’environnement de déploiement, puis lancez un nouveau build.
+        </p>
+      </section>
+    </main>
   );
 }
 
@@ -163,11 +180,14 @@ export default function App() {
     <SettingsProvider>
       <AuthProvider>
         <ToastProvider>
-          <BrowserRouter>
-            <ScrollToTop />
-            <AdminInstallPrompt />
-            <Suspense fallback={<LoadingFallback />}>
-              <Routes>
+          {import.meta.env.PROD && !isSupabaseConfigured() ? (
+            <ProductionConfigurationRequired />
+          ) : (
+            <BrowserRouter>
+              <ScrollToTop />
+              <AdminInstallPrompt />
+              <Suspense fallback={<LoadingFallback />}>
+                <Routes>
                 {/* Public Website */}
                 <Route
                   path="/"
@@ -250,6 +270,7 @@ export default function App() {
                   <Route path="requests" element={<AdminRequestsPage />} />
                   <Route path="catalog" element={<AdminCatalogPage />} />
                   <Route path="projects" element={<AdminProjectsPage />} />
+                  <Route path="promotions" element={<AdminPromotionsPage />} />
                   <Route path="reviews" element={<AdminReviewsPage />} />
                   <Route path="settings" element={<AdminSettingsPage />} />
                 </Route>
@@ -263,9 +284,10 @@ export default function App() {
                     </PublicLayout>
                   }
                 />
-              </Routes>
-            </Suspense>
-          </BrowserRouter>
+                </Routes>
+              </Suspense>
+            </BrowserRouter>
+          )}
         </ToastProvider>
       </AuthProvider>
     </SettingsProvider>

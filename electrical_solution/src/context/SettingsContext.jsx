@@ -1,13 +1,24 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect } from 'react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { DEFAULT_SETTINGS } from '../lib/constants';
 
 const SettingsContext = createContext({
   settings: DEFAULT_SETTINGS,
   loading: false,
+  error: '',
   updateSettings: async () => {},
   reloadSettings: async () => {}
 });
+
+const readCachedSettings = () => {
+  try {
+    const cached = localStorage.getItem('es_settings');
+    return cached ? migrateLegacySettings(JSON.parse(cached)) : DEFAULT_SETTINGS;
+  } catch (error) {
+    console.warn('Cached settings could not be read:', error);
+    return DEFAULT_SETTINGS;
+  }
+};
 
 const migrateLegacySettings = (settings) => {
   const updated = { ...DEFAULT_SETTINGS, ...settings };
@@ -29,18 +40,15 @@ const migrateLegacySettings = (settings) => {
 };
 
 export const SettingsProvider = ({ children }) => {
-  const [settings, setSettings] = useState(() => {
-    const cached = localStorage.getItem('es_settings');
-    return cached ? migrateLegacySettings(JSON.parse(cached)) : DEFAULT_SETTINGS;
-  });
-  const [loading, setLoading] = useState(false);
+  const [settings, setSettings] = useState(readCachedSettings);
+  const [loading, setLoading] = useState(() => Boolean(isSupabaseConfigured()));
+  const [errorMessage, setErrorMessage] = useState('');
 
   const fetchSettings = async () => {
     if (!isSupabaseConfigured()) {
       return;
     }
     try {
-      setLoading(true);
       const { data, error } = await supabase
         .from('settings')
         .select('*')
@@ -48,13 +56,19 @@ export const SettingsProvider = ({ children }) => {
         .maybeSingle();
 
       if (error) throw error;
+      setErrorMessage('');
       if (data) {
         const merged = migrateLegacySettings(data);
         setSettings(merged);
-        localStorage.setItem('es_settings', JSON.stringify(merged));
+        try {
+          localStorage.setItem('es_settings', JSON.stringify(merged));
+        } catch (storageError) {
+          console.warn('Settings loaded but could not be cached locally:', storageError);
+        }
       }
     } catch (err) {
-      console.warn('Settings load note:', err.message);
+      console.error('Settings load failed:', err);
+      setErrorMessage(err.message);
     } finally {
       setLoading(false);
     }
@@ -66,19 +80,32 @@ export const SettingsProvider = ({ children }) => {
 
   const updateSettings = async (newValues) => {
     const updated = { ...settings, ...newValues };
-    setSettings(updated);
-    localStorage.setItem('es_settings', JSON.stringify(updated));
 
-    if (isSupabaseConfigured()) {
-      const { error } = await supabase
-        .from('settings')
-        .upsert({ id: 1, ...updated, updated_at: new Date().toISOString() });
-      if (error) throw error;
+    if (!isSupabaseConfigured()) {
+      throw new Error('Supabase is not configured. Settings were not saved.');
+    }
+
+    const { error } = await supabase
+      .from('settings')
+      .upsert({ id: 1, ...updated, updated_at: new Date().toISOString() });
+    if (error) throw error;
+
+    setSettings(updated);
+    setErrorMessage('');
+    try {
+      localStorage.setItem('es_settings', JSON.stringify(updated));
+    } catch (storageError) {
+      console.warn('Settings saved but could not be cached locally:', storageError);
     }
   };
 
+  const reloadSettings = async () => {
+    setLoading(true);
+    await fetchSettings();
+  };
+
   return (
-    <SettingsContext.Provider value={{ settings, loading, updateSettings, reloadSettings: fetchSettings }}>
+    <SettingsContext.Provider value={{ settings, loading, error: errorMessage, updateSettings, reloadSettings }}>
       {children}
     </SettingsContext.Provider>
   );

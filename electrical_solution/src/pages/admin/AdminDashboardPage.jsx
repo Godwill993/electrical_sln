@@ -25,26 +25,20 @@ export default function AdminDashboardPage() {
 
     const loadRequests = async () => {
       try {
-        let requests = [];
-        if (isSupabaseConfigured()) {
-          const [allRequests, latestRequests] = await Promise.all([
-            supabase.from('requests').select('status'),
-            supabase.from('requests').select('*').order('created_at', { ascending: false }).limit(5)
-          ]);
-          if (allRequests.error) throw allRequests.error;
-          if (latestRequests.error) throw latestRequests.error;
-          requests = allRequests.data || [];
-          if (active) setRecentRequests(latestRequests.data || []);
-        } else {
-          const saved = JSON.parse(localStorage.getItem('es_requests') || '[]');
-          requests = Array.isArray(saved) ? saved : [];
-          if (active) setRecentRequests(requests.slice(0, 5));
-        }
+        if (!isSupabaseConfigured()) throw new Error('Supabase is not configured.');
+        const [allRequests, latestRequests] = await Promise.all([
+          supabase.from('requests').select('status'),
+          supabase.from('requests').select('*').order('created_at', { ascending: false }).limit(5)
+        ]);
+        if (allRequests.error) throw allRequests.error;
+        if (latestRequests.error) throw latestRequests.error;
+        const requests = allRequests.data || [];
+        if (active) setRecentRequests(latestRequests.data || []);
 
         if (active) setStats(getStats(requests));
       } catch (error) {
         console.error('Could not load dashboard requests:', error);
-        if (active) setLoadError('Impossible de charger les demandes. Réessayez plus tard.');
+        if (active) setLoadError(`Impossible de charger les demandes : ${error.message}`);
       }
     };
 
@@ -62,7 +56,11 @@ export default function AdminDashboardPage() {
             newCount: previous.newCount + (request.status === 'new' ? 1 : 0)
           }));
         })
-        .subscribe();
+        .subscribe((status) => {
+          if (active && ['CHANNEL_ERROR', 'TIMED_OUT'].includes(status)) {
+            setLoadError(`La mise à jour en temps réel est indisponible (${status}).`);
+          }
+        });
 
       return () => {
         active = false;
@@ -93,7 +91,7 @@ export default function AdminDashboardPage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '2rem' }}>
         <div>
           <h1 style={{ fontSize: 'clamp(1.6rem, 3.5vw, 2.2rem)', marginBottom: '0.35rem' }}>
-            Bonjour{profile?.name ? `, ${profile.name}` : ''}
+            Welcome back Eng. Nji
           </h1>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem' }}>
             Voici l’essentiel pour gérer votre entreprise aujourd’hui.

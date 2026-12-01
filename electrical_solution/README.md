@@ -21,10 +21,11 @@
 
 ### 2. Owner Admin Dashboard (`/admin`)
 - **Owner-Only Security**: Supabase authentication and row-level security limit admin access and management actions to the owner account.
-- **Executive Analytics (Recharts)**: 7/30-day incoming requests curve, breakdown by service category, pipeline status, and real-time Supabase activity feed.
-- **Quote Requests Manager**: Filter cards by status (`Nouveau`, `Contacté`, `Visite Programmée`, `En Cours`, `Terminé`, `Annulé`), internal technical notes, direct 1-tap customer Call and WhatsApp buttons, and CSV export.
-- **Catalog & Stock Manager**: Full CRUD, categories, toggle featured on homepage, instant visibility hide/show, and **client-side image compression** (auto WebP/JPEG under 1600px ~80% quality) to conserve mobile data.
-- **Real-Time Settings Control**: The business owner can change company phone numbers, WhatsApp lines, emergency numbers, physical address, and calculator pricing without touching code.
+- **Dashboard**: Request counts, recent requests, and live notifications for new customer requests.
+- **Quote Requests Manager**: Filter by status, add internal notes, contact customers by phone or WhatsApp, open private customer attachments, delete requests, and export CSV.
+- **Catalog & Stock Manager**: Create, update, and remove catalog items; manage visibility and featured status; compress and upload product images.
+- **Projects & Reviews**: Publish before/after project photos and approve, hide, or remove customer reviews.
+- **Company Settings**: Update company name, phone numbers, WhatsApp, email, and address.
 
 ---
 
@@ -88,7 +89,7 @@ Update `.env` with your Supabase credentials:
 VITE_SUPABASE_URL=https://your-project-ref.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key-here
 ```
-*(The public site supports local fallbacks when Supabase is not configured. Admin access requires Supabase and a profile assigned the `owner` role.)*
+*(Local fallback data is for development only. Production builds require a valid Supabase HTTPS URL and publishable key; otherwise the app displays a setup screen. Admin access also requires a Supabase Auth user with the `owner` profile role.)*
 
 ### 3. Start the Development Server
 ```bash
@@ -108,34 +109,24 @@ Open your browser at `http://localhost:5173`.
    - Open [`supabase/migration.sql`](./supabase/migration.sql) from this repository.
    - Paste the full SQL code into the editor and click **Run**.
    - This creates all tables (`profiles`, `settings`, `categories`, `catalog_items`, `projects`, `reviews`, `requests`, `item_views`, `activity_log`), indexes, storage buckets (`catalog`, `projects`, `request-uploads`), RLS policies, and seed data.
-   - Then run [`supabase/migrations/20261201052705_company_first_location_yaounde.sql`](./supabase/migrations/20261201052705_company_first_location_yaounde.sql) and [`supabase/migrations/20261201070000_owner_only_admin_access.sql`](./supabase/migrations/20261201070000_owner_only_admin_access.sql) to set Yaoundé as the company location and restrict admin database access to the owner.
-   - For an existing project, run only those two versioned migration files; do not rerun the baseline schema.
+   - Then run these forward migrations in order: [`supabase/migrations/20261201052705_company_first_location_yaounde.sql`](./supabase/migrations/20261201052705_company_first_location_yaounde.sql), [`supabase/migrations/20261201070000_owner_only_admin_access.sql`](./supabase/migrations/20261201070000_owner_only_admin_access.sql), and [`supabase/migrations/20261201090000_admin_deployment_hardening.sql`](./supabase/migrations/20261201090000_admin_deployment_hardening.sql). They set Yaoundé as the company location, restrict admin access to the owner, and limit profile reads to the signed-in user.
+   - For an existing project, run only unapplied versioned migrations; do not rerun the baseline schema.
 
 3. **Create the First Admin User (Owner)**:
    - In Supabase, go to **Authentication** -> **Users** -> **Add user**. Public sign-up is not available from the site.
-   - Enter the owner's email and a secure password.
-   - Run this quick SQL snippet in the SQL Editor to promote that user to `owner`:
-   ```sql
-   INSERT INTO public.profiles (id, email, name, role)
-   VALUES (
-     'YOUR-USER-UUID-FROM-AUTH-USERS',
-     'admin@electricalsolutions-cm.com',
-     'Directeur Général',
-     'owner'
-   )
-   ON CONFLICT (id) DO UPDATE SET role = 'owner';
-   ```
+   - Create the account with the intended owner email and set its password in Supabase Auth. Do not put passwords in migrations or application code.
+   - After creating the Auth user, run [`supabase/migrations/20261201100000_promote_production_owner_account.sql`](./supabase/migrations/20261201100000_promote_production_owner_account.sql). It promotes that existing Auth user to `owner`; it fails clearly if no matching Auth user exists.
 
-4. **Copy API Keys**:
+4. **Configure the Publishable API Key**:
    - Go to **Project Settings** -> **API**.
-   - Copy **Project URL** and **anon / public** key into your `.env` file.
+   - Copy the **Project URL** and **publishable key** into `.env` (as `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`). Do not use a secret/service-role key in the browser app.
 
 ---
 
 ## 📱 How the Admin Manages the Platform
 
 ### Adding / Editing Catalog Items
-1. Log in at `/admin/login` using your admin credentials (or click **"Entrer en Owner"** in demo mode).
+1. Log in at `/admin/login` using the owner's Supabase email and password. Demo login is not available.
 2. Tap **"Catalogue"** in the navigation bar.
 3. Click **"Ajouter un Article"**.
 4. Fill in:
@@ -151,6 +142,13 @@ Open your browser at `http://localhost:5173`.
 2. Update **Téléphone standard**, **Numéro WhatsApp affiché**, or **WhatsApp brut** (digits only, e.g. `237670000000`).
 3. Click **"Enregistrer les Modifications"**.
 4. All call buttons, WhatsApp click-to-chat links, and footer coordinates update instantaneously across the entire website without any code redeployment.
+
+### Admin Deployment Checks
+- Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in the hosting provider before building; these values are embedded into the Vite client bundle at build time.
+- Production builds show a setup screen rather than serving the app if either Supabase setting is missing, invalid, a placeholder, or not a publishable key.
+- Create the owner in Supabase Authentication and assign the matching `public.profiles.role` to `owner` before attempting to log in.
+- Apply all pending migrations, then verify owner sign-in, request updates, image uploads, and settings saves against the production Supabase project.
+- Request attachments are stored in the private `request-uploads` bucket. The admin page creates temporary signed links when opening them.
 
 ---
 

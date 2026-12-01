@@ -4,17 +4,26 @@ const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
 const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || '';
 
 export const isSupabaseConfigured = () => {
-  return (
-    supabaseUrl &&
-    supabaseKey &&
-    !supabaseUrl.includes('your-project-ref') &&
-    !supabaseUrl.includes('demo-placeholder')
-  );
+  if (!supabaseUrl || !supabaseKey || /placeholder|your-project-ref/i.test(`${supabaseUrl} ${supabaseKey}`)) {
+    return false;
+  }
+
+  try {
+    const url = new URL(supabaseUrl);
+    const isHttps = url.protocol === 'https:';
+    const isLocalDevelopmentUrl = import.meta.env.DEV &&
+      url.protocol === 'http:' &&
+      ['localhost', '127.0.0.1'].includes(url.hostname);
+
+    return (isHttps || isLocalDevelopmentUrl) && supabaseKey.startsWith('sb_publishable_');
+  } catch {
+    return false;
+  }
 };
 
 export const supabase = createClient(
-  supabaseUrl || 'https://placeholder-url.supabase.co',
-  supabaseKey || 'placeholder-key'
+  isSupabaseConfigured() ? supabaseUrl : 'https://placeholder-url.supabase.co',
+  isSupabaseConfigured() ? supabaseKey : 'placeholder-key'
 );
 
 /**

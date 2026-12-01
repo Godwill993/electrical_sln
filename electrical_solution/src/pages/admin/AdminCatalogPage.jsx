@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
-  ShoppingBag,
   Plus,
   Edit,
   Trash2,
@@ -9,18 +8,19 @@ import {
   Star,
   Check,
   X,
-  Search,
-  Sliders
+  Search
 } from 'lucide-react';
-import { SAMPLE_CATALOG_ITEMS, CATEGORIES } from '../../lib/constants';
+import { CATEGORIES } from '../../lib/constants';
 import ImageUploader from '../../components/admin/ImageUploader';
-import { supabase, isSupabaseConfigured } from '../../lib/supabase';
+import { supabase } from '../../lib/supabase';
 import { useToast } from '../../context/ToastContext';
 
 export default function AdminCatalogPage() {
   const { showToast } = useToast();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
@@ -42,29 +42,18 @@ export default function AdminCatalogPage() {
   });
 
   const loadItems = async () => {
-    setLoading(true);
-    if (isSupabaseConfigured()) {
-      try {
-        const { data, error } = await supabase
-          .from('catalog_items')
-          .select('*')
-          .order('created_at', { ascending: false });
+    try {
+      const { data, error } = await supabase
+        .from('catalog_items')
+        .select('*')
+        .order('created_at', { ascending: false });
 
-        if (error) throw error;
-        setItems(data || []);
-      } catch (err) {
-        console.warn('Catalog load note:', err);
-      } finally {
-        setLoading(false);
-      }
-    } else {
-      const local = JSON.parse(localStorage.getItem('es_catalog_items') || 'null');
-      if (!local || local.length === 0) {
-        localStorage.setItem('es_catalog_items', JSON.stringify(SAMPLE_CATALOG_ITEMS));
-        setItems(SAMPLE_CATALOG_ITEMS);
-      } else {
-        setItems(local);
-      }
+      if (error) throw error;
+      setItems(data || []);
+    } catch (err) {
+      console.error('Catalog load failed:', err);
+      setLoadError(`Impossible de charger le catalogue : ${err.message}`);
+    } finally {
       setLoading(false);
     }
   };
@@ -72,6 +61,12 @@ export default function AdminCatalogPage() {
   useEffect(() => {
     loadItems();
   }, []);
+
+  const retryLoadItems = () => {
+    setLoading(true);
+    setLoadError('');
+    loadItems();
+  };
 
   const openCreateModal = () => {
     setEditingItem(null);
@@ -126,80 +121,76 @@ export default function AdminCatalogPage() {
           .replace(/[^a-z0-9]+/g, '-')
           .replace(/(^-|-$)+/g, '') + `-${Date.now().toString(36)}`;
 
-    const payload = {
-      ...formData,
-      slug,
-      updated_at: new Date().toISOString()
-    };
+    const payload = { ...formData, slug, updated_at: new Date().toISOString() };
 
-    if (editingItem) {
-      // Update
-      const updated = items.map((i) => {
-        if (i.id !== editingItem.id) return i;
-        return { ...i, ...payload };
-      });
-      setItems(updated);
-
-      if (isSupabaseConfigured()) {
-        await supabase.from('catalog_items').update(payload).eq('id', editingItem.id);
+    setSaving(true);
+    try {
+      if (editingItem) {
+        const { data, error } = await supabase
+          .from('catalog_items')
+          .update(payload)
+          .eq('id', editingItem.id)
+          .select()
+          .single();
+        if (error) throw error;
+        setItems((current) => current.map((item) => item.id === editingItem.id ? data : item));
+        showToast('Article mis à jour !', 'success');
       } else {
-        localStorage.setItem('es_catalog_items', JSON.stringify(updated));
+        const { data, error } = await supabase
+          .from('catalog_items')
+          .insert(payload)
+          .select()
+          .single();
+        if (error) throw error;
+        setItems((current) => [data, ...current]);
+        showToast('Nouvel article ajouté au catalogue !', 'success');
       }
-      showToast('Article mis à jour !', 'success');
-    } else {
-      // Create
-      const newItem = { id: `cat-${Date.now()}`, ...payload, created_at: new Date().toISOString() };
-      const updated = [newItem, ...items];
-      setItems(updated);
-
-      if (isSupabaseConfigured()) {
-        await supabase.from('catalog_items').insert([newItem]);
-      } else {
-        localStorage.setItem('es_catalog_items', JSON.stringify(updated));
-      }
-      showToast('Nouvel article ajouté au catalogue !', 'success');
+      setModalOpen(false);
+    } catch (err) {
+      console.error('Catalog save failed:', err);
+      showToast(`Échec de l'enregistrement : ${err.message}`, 'error');
+    } finally {
+      setSaving(false);
     }
-
-    setModalOpen(false);
   };
 
   const toggleVisibility = async (item) => {
     const nextVal = !item.visible;
-    const updated = items.map((i) => (i.id === item.id ? { ...i, visible: nextVal } : i));
-    setItems(updated);
-
-    if (isSupabaseConfigured()) {
-      await supabase.from('catalog_items').update({ visible: nextVal }).eq('id', item.id);
-    } else {
-      localStorage.setItem('es_catalog_items', JSON.stringify(updated));
+    try {
+      const { error } = await supabase.from('catalog_items').update({ visible: nextVal }).eq('id', item.id);
+      if (error) throw error;
+      setItems((current) => current.map((entry) => entry.id === item.id ? { ...entry, visible: nextVal } : entry));
+      showToast(nextVal ? 'Article visible en ligne' : 'Article masqué du site', 'info');
+    } catch (err) {
+      console.error('Catalog visibility update failed:', err);
+      showToast(`Échec de la mise à jour : ${err.message}`, 'error');
     }
-    showToast(nextVal ? 'Article visible en ligne' : 'Article masqué du site', 'info');
   };
 
   const toggleFeatured = async (item) => {
     const nextVal = !item.featured;
-    const updated = items.map((i) => (i.id === item.id ? { ...i, featured: nextVal } : i));
-    setItems(updated);
-
-    if (isSupabaseConfigured()) {
-      await supabase.from('catalog_items').update({ featured: nextVal }).eq('id', item.id);
-    } else {
-      localStorage.setItem('es_catalog_items', JSON.stringify(updated));
+    try {
+      const { error } = await supabase.from('catalog_items').update({ featured: nextVal }).eq('id', item.id);
+      if (error) throw error;
+      setItems((current) => current.map((entry) => entry.id === item.id ? { ...entry, featured: nextVal } : entry));
+    } catch (err) {
+      console.error('Catalog featured update failed:', err);
+      showToast(`Échec de la mise à jour : ${err.message}`, 'error');
     }
   };
 
   const handleDelete = async (itemId) => {
     if (!window.confirm('Confirmez-vous la suppression de cet article ?')) return;
 
-    const filtered = items.filter((i) => i.id !== itemId);
-    setItems(filtered);
-
-    if (isSupabaseConfigured()) {
-      await supabase.from('catalog_items').delete().eq('id', itemId);
-    } else {
-      localStorage.setItem('es_catalog_items', JSON.stringify(filtered));
+    try {
+      const { error } = await supabase.from('catalog_items').delete().eq('id', itemId);
+      if (error) throw error;
+      setItems((current) => current.filter((item) => item.id !== itemId));
+      showToast('Article supprimé', 'info');
+    } catch (err) {
+      console.error('Catalog delete failed:', err);
+      showToast(`Échec de la suppression : ${err.message}`, 'error');
     }
-    showToast('Article supprimé', 'info');
   };
 
   const filteredItems = items.filter((item) =>
@@ -218,11 +209,18 @@ export default function AdminCatalogPage() {
           </p>
         </div>
 
-        <button onClick={openCreateModal} className="btn-primary" style={{ height: '44px', fontSize: '0.88rem' }}>
+        <button disabled={loading || Boolean(loadError)} onClick={openCreateModal} className="btn-primary" style={{ height: '44px', fontSize: '0.88rem' }}>
           <Plus size={18} />
           <span>Ajouter un Article</span>
         </button>
       </div>
+
+      {loadError && (
+        <div role="alert" className="glass-card" style={{ padding: '1rem', marginBottom: '1.5rem', color: 'var(--status-danger)' }}>
+          {loadError}
+          <button type="button" className="btn-glass" onClick={retryLoadItems} style={{ marginLeft: '1rem', minHeight: '36px' }}>Réessayer</button>
+        </div>
+      )}
 
       {/* Search */}
       <div style={{ maxWidth: '400px', marginBottom: '1.5rem', position: 'relative' }}>
@@ -238,6 +236,13 @@ export default function AdminCatalogPage() {
       </div>
 
       {/* Items Table / Cards */}
+      {loading ? (
+        <div className="glass-card" style={{ padding: '3rem 1.5rem', textAlign: 'center', color: 'var(--text-secondary)' }}>Chargement du catalogue...</div>
+      ) : loadError ? null : filteredItems.length === 0 ? (
+        <div className="glass-card" style={{ padding: '3rem 1.5rem', textAlign: 'center', color: 'var(--text-secondary)' }}>
+          Aucun article dans le catalogue.
+        </div>
+      ) : (
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1.25rem' }}>
         {filteredItems.map((item) => {
           const coverImg = item.images?.[0] || item.image_url;
@@ -352,6 +357,7 @@ export default function AdminCatalogPage() {
           );
         })}
       </div>
+      )}
 
       {/* Create / Edit Modal */}
       {modalOpen && (
@@ -503,9 +509,9 @@ export default function AdminCatalogPage() {
                 <button type="button" onClick={() => setModalOpen(false)} className="btn-glass">
                   Annuler
                 </button>
-                <button type="submit" className="btn-primary" style={{ padding: '0 2rem' }}>
+                <button type="submit" disabled={saving} className="btn-primary" style={{ padding: '0 2rem' }}>
                   <Check size={18} />
-                  <span>Enregistrer l'Article</span>
+                  <span>{saving ? 'Enregistrement...' : "Enregistrer l'Article"}</span>
                 </button>
               </div>
             </form>
