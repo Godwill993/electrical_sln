@@ -1,5 +1,4 @@
 BEGIN;
-
 DO $$
 DECLARE
   owner_user_id UUID;
@@ -7,7 +6,7 @@ BEGIN
   SELECT id
   INTO owner_user_id
   FROM auth.users
-  WHERE lower(email) = lower('njibruligsche@gmail.com')
+  WHERE lower(email) = lower('njibrulingsche@gmail.com')
   LIMIT 1;
 
   IF owner_user_id IS NULL THEN

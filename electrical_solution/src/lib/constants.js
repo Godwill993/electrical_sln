@@ -5,7 +5,7 @@ export const DEFAULT_SETTINGS = {
   phone: "+237 673 44 29 25",
   whatsapp: "+237 673 44 29 25",
   whatsapp_raw: "237673442925",
-  email: "njibruligsche@gmail.com",
+  email: "njibrulingsche@gmail.com",
   address: "Yaoundé, Cameroun",
   working_hours: "Lun - Sam : 07h30 - 18h30",
   emergency_phone: "+237 673 44 29 25",
